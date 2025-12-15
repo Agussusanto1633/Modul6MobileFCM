@@ -144,6 +144,9 @@ class TodoNotificationService {
               '@mipmap/ic_launcher',
             ),
             styleInformation: BigTextStyleInformation(body),
+            // 🔥 TAMBAH CUSTOM SOUND
+            playSound: true,
+            sound: RawResourceAndroidNotificationSound('md'),
           );
 
       const DarwinNotificationDetails iOSPlatformChannelSpecifics =
@@ -151,6 +154,8 @@ class TodoNotificationService {
             presentAlert: true,
             presentBadge: true,
             presentSound: true,
+            // 🔥 TAMBAH CUSTOM SOUND UNTUK iOS
+            sound: 'md.mp3',
           );
 
       final NotificationDetails platformChannelSpecifics = NotificationDetails(

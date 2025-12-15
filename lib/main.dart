@@ -22,6 +22,7 @@ import 'controllers/todo_controller.dart';
 import 'controllers/location_controller.dart';
 import 'controllers/order_controller.dart';
 import 'controllers/notification_controller.dart';
+import 'controllers/notification_test_controller.dart';
 
 // Views
 import 'views/splash_screen.dart';
@@ -223,12 +224,17 @@ void main() async {
   Get.put(NotificationController());
   print('✅ NotificationController initialized');
 
+  // Initialize NotificationTestController
+  Get.put(NotificationTestController());
+  print('✅ NotificationTestController initialized');
+
   // ========================================
   // INITIALIZE NOTIFICATION HANDLER
   // ========================================
   print('📱 Initializing Notification Handler...');
   try {
     final notificationHandler = NotificationHandler();
+    await notificationHandler.initLocalNotification();
     await notificationHandler.initPushNotification();
     print('✅ Notification Handler initialized successfully\n');
   } catch (e) {

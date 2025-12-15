@@ -1,8 +1,12 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
 import 'package:uuid/uuid.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:timezone/data/latest_all.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
 import '../models/notification_model.dart';
 import '../controllers/notification_controller.dart';
 
@@ -10,6 +14,41 @@ import '../controllers/notification_controller.dart';
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   print('🔔 Pesan diterima di background: ${message.notification?.title}');
+
+  // Initialize local notifications for background
+  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+      FlutterLocalNotificationsPlugin();
+
+  // Initialize untuk background
+  const AndroidInitializationSettings initializationSettingsAndroid =
+      AndroidInitializationSettings('@mipmap/ic_launcher');
+  const InitializationSettings initializationSettings =
+      InitializationSettings(android: initializationSettingsAndroid);
+
+  await flutterLocalNotificationsPlugin.initialize(initializationSettings);
+
+  // Show notification dengan custom sound
+  const AndroidNotificationDetails androidPlatformChannelSpecifics =
+      AndroidNotificationDetails(
+        'channel_notification',
+        'High Importance Notification',
+        channelDescription: 'Used For Notification',
+        importance: Importance.high,
+        priority: Priority.high,
+        playSound: true,
+        sound: RawResourceAndroidNotificationSound('md'),
+      );
+
+  const NotificationDetails platformChannelSpecifics =
+      NotificationDetails(android: androidPlatformChannelSpecifics);
+
+  await flutterLocalNotificationsPlugin.show(
+    message.notification?.hashCode ?? DateTime.now().millisecond,
+    message.notification?.title ?? 'No Title',
+    message.notification?.body ?? '',
+    platformChannelSpecifics,
+    payload: jsonEncode(message.toMap()),
+  );
 
   // Save notification to local storage for history
   try {
@@ -36,12 +75,27 @@ class NotificationHandler {
   NotificationHandler._internal();
 
   final FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
+  final FlutterLocalNotificationsPlugin _localNotification = FlutterLocalNotificationsPlugin();
+
+  // Android Notification Channel
+  final _androidChannel = const AndroidNotificationChannel(
+    'channel_notification',
+    'High Importance Notification',
+    description: 'Used For Notification',
+    importance: Importance.high,
+    playSound: true,
+    sound: RawResourceAndroidNotificationSound('md'),
+  );
 
   Future<void> initPushNotification() async {
     print('🚀 Initializing Firebase Push Notifications...');
 
     // Initialize NotificationController
     Get.put(NotificationController(), permanent: true);
+
+    // Create notification channel dengan custom sound
+    final platform = _localNotification.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    await platform?.createNotificationChannel(_androidChannel);
 
     try {
       // Request permission for iOS
@@ -113,13 +167,34 @@ class NotificationHandler {
       type: NotificationHandler._getNotificationType(message.data),
     );
 
-    // Show in-app notification (snackbar) since we can't use local notifications
+    // Show LOCAL notification with custom sound for Firebase push messages
+    _localNotification.show(
+      notification.hashCode,
+      notification.title,
+      notification.body,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          _androidChannel.id,
+          _androidChannel.name,
+          channelDescription: _androidChannel.description,
+          icon: '@mipmap/ic_launcher',
+          // Gunakan custom sound untuk Firebase push notification
+          sound: RawResourceAndroidNotificationSound('md'),
+          playSound: true,
+          importance: Importance.max,
+          priority: Priority.high,
+        ),
+      ),
+      payload: jsonEncode(message.toMap()),
+    );
+
+    // Juga tampilkan snackbar
     Get.snackbar(
       notification.title ?? 'Notifikasi Baru',
       notification.body ?? '',
       backgroundColor: NotificationHandler._getNotificationColor(message.data['type']),
       colorText: Colors.white,
-      duration: const Duration(seconds: 4),
+      duration: const Duration(seconds: 2),
       snackPosition: SnackPosition.TOP,
       icon: Icon(NotificationHandler._getNotificationIcon(message.data['type']), color: Colors.white),
       onTap: (snack) {
@@ -272,6 +347,189 @@ class NotificationHandler {
       print('✅ Unsubscribed from topic: $topic');
     } catch (e) {
       print('❌ Error unsubscribing from topic $topic: $e');
+    }
+  }
+
+  Future<void> initLocalNotification() async {
+    tz.initializeTimeZones();
+    try {
+      // Handle compatibility with different flutter_timezone versions
+      final dynamic localTimezone = await FlutterTimezone.getLocalTimezone();
+      String timeZoneName;
+      if (localTimezone is String) {
+        timeZoneName = localTimezone;
+      } else {
+        // Assume TimezoneInfo object, try accessing 'id'
+        try {
+          timeZoneName = localTimezone.id;
+        } catch (_) {
+          // Fallback for TimezoneInfo(Asia/Jakarta, ...) string format if no .id
+          final str = localTimezone.toString();
+          if (str.startsWith('TimezoneInfo(')) {
+            timeZoneName = str.split(',')[0].substring(13);
+          } else {
+            timeZoneName = 'UTC';
+          }
+        }
+      }
+      tz.setLocalLocation(tz.getLocation(timeZoneName));
+    } catch (e) {
+      print('Error setting local timezone: $e');
+      tz.setLocalLocation(tz.getLocation('UTC'));
+    }
+
+    // iOS Settings
+    const ios = DarwinInitializationSettings();
+
+    // Android Settings
+    const android = AndroidInitializationSettings('@mipmap/ic_launcher');
+
+    const settings = InitializationSettings(android: android, iOS: ios);
+
+    await _localNotification.initialize(
+      settings,
+      onDidReceiveNotificationResponse: (details) {
+        // Handle local notification tap
+        print('Local Notification Tapped: ${details.payload}');
+      },
+    );
+  }
+
+  Future<void> showNotification({
+    required String title,
+    required String body,
+  }) async {
+    const androidPlatformChannelSpecifics = AndroidNotificationDetails(
+      'channel_notification',
+      'High Importance Notification',
+      channelDescription: 'Used For Notification',
+      importance: Importance.max,
+      priority: Priority.high,
+      ticker: 'ticker',
+    );
+
+    const iOSPlatformChannelSpecifics = DarwinNotificationDetails();
+
+    const platformChannelSpecifics = NotificationDetails(
+      android: androidPlatformChannelSpecifics,
+      iOS: iOSPlatformChannelSpecifics,
+    );
+
+    await _localNotification.show(
+      DateTime.now().millisecond, // Unique ID for each notification
+      title,
+      body,
+      platformChannelSpecifics,
+      payload: 'plain notification',
+    );
+
+    // Save to notification history
+    try {
+      final controller = Get.find<NotificationController>();
+      controller.saveNotification(
+        id: const Uuid().v4(),
+        title: title,
+        body: body,
+        data: {},
+        timestamp: DateTime.now(),
+        isRead: false,
+        type: 'local',
+      );
+    } catch (e) {
+      print('Failed to save notification to history: $e');
+    }
+  }
+
+  Future<void> showProgressNotification() async {
+    const maxProgress = 5;
+    for (var i = 0; i <= maxProgress; i++) {
+      await Future.delayed(const Duration(seconds: 1), () async {
+        final androidPlatformChannelSpecifics = AndroidNotificationDetails(
+          'progress_channel',
+          'Progress Notification',
+          channelDescription: 'Channel for progress notifications',
+          channelShowBadge: false,
+          importance: Importance.max,
+          priority: Priority.high,
+          onlyAlertOnce: true,
+          showProgress: true,
+          maxProgress: maxProgress,
+          progress: i,
+        );
+
+        final platformChannelSpecifics = NotificationDetails(
+          android: androidPlatformChannelSpecifics,
+        );
+
+        await _localNotification.show(
+          1,
+          'Progress Notification',
+          'Download in progress...',
+          platformChannelSpecifics,
+        );
+      });
+    }
+
+    // Save to notification history when completed
+    try {
+      final controller = Get.find<NotificationController>();
+      controller.saveNotification(
+        id: const Uuid().v4(),
+        title: 'Progress Notification',
+        body: 'Download completed',
+        data: {},
+        timestamp: DateTime.now(),
+        isRead: false,
+        type: 'local',
+      );
+    } catch (e) {
+      print('Failed to save notification to history: $e');
+    }
+  }
+
+  Future<void> showCustomSoundNotification() async {
+    const androidPlatformChannelSpecifics = AndroidNotificationDetails(
+      'custom_sound_channel',
+      'Custom Sound Notification',
+      channelDescription: 'Notifications with custom sound',
+      importance: Importance.max,
+      priority: Priority.high,
+      ticker: 'ticker',
+      sound: RawResourceAndroidNotificationSound('md'),
+      playSound: true,
+    );
+
+    const iOSPlatformChannelSpecifics = DarwinNotificationDetails(
+      sound: 'md.mp3',
+    );
+
+    const platformChannelSpecifics = NotificationDetails(
+      android: androidPlatformChannelSpecifics,
+      iOS: iOSPlatformChannelSpecifics,
+    );
+
+    await _localNotification.show(
+      DateTime.now().millisecond,
+      'Custom Sound Notification',
+      'This is a notification with a custom sound!',
+      platformChannelSpecifics,
+      payload: 'custom_sound',
+    );
+
+    // Save to notification history
+    try {
+      final controller = Get.find<NotificationController>();
+      controller.saveNotification(
+        id: const Uuid().v4(),
+        title: 'Custom Sound Notification',
+        body: 'This is a notification with a custom sound!',
+        data: {},
+        timestamp: DateTime.now(),
+        isRead: false,
+        type: 'local',
+      );
+    } catch (e) {
+      print('Failed to save notification to history: $e');
     }
   }
 }

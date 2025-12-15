@@ -6,6 +6,8 @@ import 'package:get/get.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/theme_controller.dart';
 import '../services/local_storage_service.dart';
+import '../services/notification_handler.dart';
+import '../controllers/notification_test_controller.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -17,7 +19,8 @@ class SettingsPage extends StatefulWidget {
 class _SettingsPageState extends State<SettingsPage> {
   final authController = Get.find<AuthController>();
   final themeController = Get.find<ThemeController>();
-  
+  final NotificationTestController notificationTestController = Get.find<NotificationTestController>();
+
   bool _notificationsEnabled = true;
   bool _soundEnabled = true;
   String _selectedLanguage = 'Bahasa Indonesia';
@@ -129,6 +132,38 @@ class _SettingsPageState extends State<SettingsPage> {
                     setState(() {
                       _soundEnabled = value;
                     });
+                  },
+                ),
+                const Divider(height: 1),
+                _buildActionTile(
+                  icon: Icons.music_note,
+                  title: 'Test Custom Sound',
+                  subtitle: 'Coba notifikasi dengan suara kustom',
+                  iconColor: Colors.purple,
+                  onTap: () {
+                    notificationTestController.playCustomSoundNotification();
+                    _showSnackbar('Custom notification dikirim!', Colors.purple);
+                  },
+                ),
+                const Divider(height: 1),
+                _buildActionTile(
+                  icon: Icons.notifications,
+                  title: 'Test Instant Notification',
+                  subtitle: 'Kirim notifikasi instan',
+                  iconColor: Colors.orange,
+                  onTap: () {
+                    notificationTestController.showInstantNotification();
+                  },
+                ),
+                const Divider(height: 1),
+                _buildActionTile(
+                  icon: Icons.download,
+                  title: 'Test Progress Notification',
+                  subtitle: 'Simulasi notifikasi progress',
+                  iconColor: Colors.green,
+                  onTap: () {
+                    notificationTestController.showDownloadProgressNotification();
+                    _showSnackbar('Progress notification dimulai!', Colors.green);
                   },
                 ),
               ],
