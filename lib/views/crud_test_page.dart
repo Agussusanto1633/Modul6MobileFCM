@@ -14,21 +14,27 @@ class CrudFirestorePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final serviceController = Get.find<ServiceController>();
-    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     final mediaQuery = MediaQuery.of(context);
-    
+
     // ✅ DETECT DARK MODE
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     // ✅ ADAPTIVE COLORS
-    final appBarColor = isDark ? const Color(0xFF263238) : const Color(0xFF455A64);
-    final backgroundColor = isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5);
+    final appBarColor =
+        isDark ? const Color(0xFF263238) : const Color(0xFF455A64);
+    final backgroundColor =
+        isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5);
     final cardBackground = isDark ? const Color(0xFF1E1E1E) : Colors.white;
     final textColor = isDark ? const Color(0xFFECEFF1) : Colors.black87;
-    final subtitleColor = isDark ? const Color(0xFF90A4AE) : Colors.grey.shade600;
-    final emptyStateColor = isDark ? const Color(0xFF78909C) : Colors.grey.shade500;
+    final subtitleColor =
+        isDark ? const Color(0xFF90A4AE) : Colors.grey.shade600;
+    final emptyStateColor =
+        isDark ? const Color(0xFF78909C) : Colors.grey.shade500;
     final bottomNavBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
-    final bottomNavSelected = isDark ? const Color(0xFF64B5F6) : const Color(0xFF455A64);
+    final bottomNavSelected =
+        isDark ? const Color(0xFF64B5F6) : const Color(0xFF455A64);
     final bottomNavUnselected = isDark ? const Color(0xFF78909C) : Colors.grey;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -36,7 +42,8 @@ class CrudFirestorePage extends StatelessWidget {
         statusBarColor: appBarColor,
         statusBarIconBrightness: Brightness.light,
         systemNavigationBarColor: bottomNavBg,
-        systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+        systemNavigationBarIconBrightness:
+            isDark ? Brightness.light : Brightness.dark,
       ),
       child: Scaffold(
         backgroundColor: appBarColor,
@@ -50,9 +57,11 @@ class CrudFirestorePage extends StatelessWidget {
           ),
           actions: [
             // Refresh button
-            Obx(() => IconButton(
-                  icon: serviceController.isLoading.value
-                      ? const SizedBox(
+            Obx(
+              () => IconButton(
+                icon:
+                    serviceController.isLoading.value
+                        ? const SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
@@ -60,9 +69,10 @@ class CrudFirestorePage extends StatelessWidget {
                             color: Colors.white,
                           ),
                         )
-                      : const Icon(Icons.refresh),
-                  onPressed: () => serviceController.fetchAllServices(),
-                )),
+                        : const Icon(Icons.refresh),
+                onPressed: () => serviceController.fetchAllServices(),
+              ),
+            ),
           ],
         ),
         body: Container(
@@ -86,9 +96,16 @@ class CrudFirestorePage extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: isDark
-                          ? [const Color(0xFFFF6F00), const Color(0xFFFF8F00)]
-                          : [Colors.orange.shade400, Colors.yellow.shade600],
+                      colors:
+                          isDark
+                              ? [
+                                const Color(0xFFFF6F00),
+                                const Color(0xFFFF8F00),
+                              ]
+                              : [
+                                Colors.orange.shade400,
+                                Colors.yellow.shade600,
+                              ],
                     ),
                     boxShadow: [
                       BoxShadow(
@@ -116,14 +133,16 @@ class CrudFirestorePage extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      Obx(() => Text(
-                            'Total Services: ${serviceController.services.length}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          )),
+                      Obx(
+                        () => Text(
+                          'Total Services: ${serviceController.services.length}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -167,11 +186,7 @@ class CrudFirestorePage extends StatelessWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              Icons.inbox,
-                              size: 80,
-                              color: emptyStateColor,
-                            ),
+                            Icon(Icons.inbox, size: 80, color: emptyStateColor),
                             const SizedBox(height: 16),
                             Text(
                               'No Services Found',
@@ -184,9 +199,7 @@ class CrudFirestorePage extends StatelessWidget {
                             const SizedBox(height: 8),
                             Text(
                               'Tap + to add new service',
-                              style: TextStyle(
-                                color: subtitleColor,
-                              ),
+                              style: TextStyle(color: subtitleColor),
                             ),
                           ],
                         ),
@@ -204,21 +217,18 @@ class CrudFirestorePage extends StatelessWidget {
                     16,
                   ),
                   sliver: SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        final service = serviceController.services[index];
-                        return _buildServiceCard(
-                          context, 
-                          service, 
-                          serviceController,
-                          isDark,
-                          cardBackground,
-                          textColor,
-                          subtitleColor,
-                        );
-                      },
-                      childCount: serviceController.services.length,
-                    ),
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final service = serviceController.services[index];
+                      return _buildServiceCard(
+                        context,
+                        service,
+                        serviceController,
+                        isDark,
+                        cardBackground,
+                        textColor,
+                        subtitleColor,
+                      );
+                    }, childCount: serviceController.services.length),
                   ),
                 );
               }),
@@ -226,72 +236,46 @@ class CrudFirestorePage extends StatelessWidget {
           ),
         ),
         floatingActionButton: FloatingActionButton.extended(
-          onPressed: () => _showCreateDialog(context, serviceController, isDark),
+          onPressed:
+              () => _showCreateDialog(context, serviceController, isDark),
           backgroundColor: isDark ? const Color(0xFFFF6F00) : Colors.orange,
           icon: const Icon(Icons.add),
           label: const Text('Add Service'),
         ),
         // ✅ TAMBAHKAN BOTTOM NAVBAR DI SINI
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 1, // ← Index 1 karena ini halaman CRUD
-        selectedItemColor: bottomNavSelected,
-        unselectedItemColor: bottomNavUnselected,
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: bottomNavBg,
-        selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
-        elevation: 8,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.edit),
-            label: 'CRUD',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.note),
-            label: 'Notes',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.check_box),
-            label: 'Todos',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.location_on),
-            label: 'Map', // ← MENU MAP ADA DI SINI
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.settings),
-            label: 'Settings',
-          ),
-        ],
-        onTap: (index) {
-          switch (index) {
-            case 0:
-              Get.offAllNamed('/home'); // Ganti dengan route home Anda
-              break;
-            case 1:
-              // Sudah di CRUD, tidak perlu navigasi
-              break;
-            case 2:
-              Get.offAllNamed('/notes');
-              break;
-            case 3:
-              Get.offAllNamed('/todos');
-              break;
-            case 4:
-              Get.offAllNamed('/map'); // ← KE HALAMAN MAP
-              break;
-            case 5:
-              Get.offAllNamed('/settings');
-              break;
-          }
-      },
-    ),
-    ),
-  );
-}
+        bottomNavigationBar: BottomNavigationBar(
+          currentIndex: 0, // ← Index 0 karena ini halaman CRUD
+          selectedItemColor: bottomNavSelected,
+          unselectedItemColor: bottomNavUnselected,
+          type: BottomNavigationBarType.fixed,
+          backgroundColor: bottomNavBg,
+          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
+          elevation: 8,
+          items: const [
+            BottomNavigationBarItem(icon: Icon(Icons.edit), label: 'CRUD'),
+            BottomNavigationBarItem(icon: Icon(Icons.note), label: 'Notes'),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.check_box),
+              label: 'Todos',
+            ),
+          ],
+          onTap: (index) {
+            switch (index) {
+              case 0:
+                // Sudah di CRUD, tidak perlu navigasi
+                break;
+              case 1:
+                Get.offAllNamed('/notes');
+                break;
+              case 2:
+                Get.offAllNamed('/todos');
+                break;
+            }
+          },
+        ),
+      ),
+    );
+  }
 
   // ========================================
   // SERVICE CARD - ADAPTIVE
@@ -309,9 +293,7 @@ class CrudFirestorePage extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       elevation: isDark ? 8 : 4,
       color: cardBackground,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
         onTap: () => _showDetailDialog(context, service, controller, isDark),
         borderRadius: BorderRadius.circular(12),
@@ -322,69 +304,69 @@ class CrudFirestorePage extends StatelessWidget {
               // Image or Icon
               service.imageUrl != null && service.imageUrl!.isNotEmpty
                   ? ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.network(
-                        service.imageUrl!,
-                        width: 60,
-                        height: 60,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          // Fallback to icon if image fails to load
-                          return Container(
-                            width: 60,
-                            height: 60,
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  service.getColor(),
-                                  service.getColor().withOpacity(0.7),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: service.getColor().withOpacity(0.3),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Icon(
-                              service.getIcon(),
-                              color: Colors.white,
-                              size: 28,
-                            ),
-                          );
-                        },
-                      ),
-                    )
-                  : Container(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.network(
+                      service.imageUrl!,
                       width: 60,
                       height: 60,
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            service.getColor(),
-                            service.getColor().withOpacity(0.7),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: service.getColor().withOpacity(0.3),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        // Fallback to icon if image fails to load
+                        return Container(
+                          width: 60,
+                          height: 60,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                service.getColor(),
+                                service.getColor().withOpacity(0.7),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: service.getColor().withOpacity(0.3),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                           ),
+                          child: Icon(
+                            service.getIcon(),
+                            color: Colors.white,
+                            size: 28,
+                          ),
+                        );
+                      },
+                    ),
+                  )
+                  : Container(
+                    width: 60,
+                    height: 60,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          service.getColor(),
+                          service.getColor().withOpacity(0.7),
                         ],
                       ),
-                      child: Icon(
-                        service.getIcon(),
-                        color: Colors.white,
-                        size: 28,
-                      ),
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: service.getColor().withOpacity(0.3),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
+                    child: Icon(
+                      service.getIcon(),
+                      color: Colors.white,
+                      size: 28,
+                    ),
+                  ),
               const SizedBox(width: 16),
               // Info
               Expanded(
@@ -411,10 +393,7 @@ class CrudFirestorePage extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       'ID: ${service.id}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: subtitleColor,
-                      ),
+                      style: TextStyle(fontSize: 12, color: subtitleColor),
                     ),
                   ],
                 ),
@@ -428,7 +407,13 @@ class CrudFirestorePage extends StatelessWidget {
                       Icons.edit,
                       color: isDark ? const Color(0xFFFFB74D) : Colors.orange,
                     ),
-                    onPressed: () => _showEditDialog(context, service, controller, isDark),
+                    onPressed:
+                        () => _showEditDialog(
+                          context,
+                          service,
+                          controller,
+                          isDark,
+                        ),
                     tooltip: 'Edit',
                   ),
                   IconButton(
@@ -436,7 +421,13 @@ class CrudFirestorePage extends StatelessWidget {
                       Icons.delete,
                       color: isDark ? const Color(0xFFEF5350) : Colors.red,
                     ),
-                    onPressed: () => _showDeleteDialog(context, service, controller, isDark),
+                    onPressed:
+                        () => _showDeleteDialog(
+                          context,
+                          service,
+                          controller,
+                          isDark,
+                        ),
                     tooltip: 'Delete',
                   ),
                 ],
@@ -451,7 +442,11 @@ class CrudFirestorePage extends StatelessWidget {
   // ========================================
   // CREATE DIALOG - ADAPTIVE
   // ========================================
-  void _showCreateDialog(BuildContext context, ServiceController controller, bool isDark) {
+  void _showCreateDialog(
+    BuildContext context,
+    ServiceController controller,
+    bool isDark,
+  ) {
     final nameController = TextEditingController();
     final priceController = TextEditingController();
     final descController = TextEditingController();
@@ -465,252 +460,318 @@ class CrudFirestorePage extends StatelessWidget {
 
     showDialog(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setState) => AlertDialog(
-          backgroundColor: dialogBg,
-          title: Row(
-            children: [
-              Icon(
-                Icons.add_circle,
-                color: isDark ? const Color(0xFF66BB6A) : Colors.green,
-              ),
-              const SizedBox(width: 12),
-              Text(
-                'Create New Service',
-                style: TextStyle(
-                  color: isDark ? const Color(0xFFECEFF1) : Colors.black87,
-                ),
-              ),
-            ],
-          ),
-          content: SizedBox(
-            width: MediaQuery.of(context).size.width * 0.9,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // ========================================
-                  // IMAGE PICKER SECTION
-                  // ========================================
-                  GestureDetector(
-                    onTap: () async {
-                      final image = await controller.pickImage();
-                      if (image != null) {
-                        setState(() {
-                          selectedImage = image;
-                        });
-                      }
-                    },
-                    child: Container(
-                      width: double.infinity,
-                      height: 160,
-                      decoration: BoxDecoration(
-                        color: inputFill,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: isDark ? const Color(0xFF546E7A) : Colors.grey.shade300,
-                          width: 2,
+      builder:
+          (context) => StatefulBuilder(
+            builder:
+                (context, setState) => AlertDialog(
+                  backgroundColor: dialogBg,
+                  title: Row(
+                    children: [
+                      Icon(
+                        Icons.add_circle,
+                        color: isDark ? const Color(0xFF66BB6A) : Colors.green,
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        'Create New Service',
+                        style: TextStyle(
+                          color:
+                              isDark ? const Color(0xFFECEFF1) : Colors.black87,
                         ),
                       ),
-                      child: selectedImage != null
-                          ? ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
-                              child: Image.file(
-                                selectedImage!,
-                                width: double.infinity,
-                                height: 160,
-                                fit: BoxFit.cover,
+                    ],
+                  ),
+                  content: SizedBox(
+                    width: MediaQuery.of(context).size.width * 0.9,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // ========================================
+                          // IMAGE PICKER SECTION
+                          // ========================================
+                          GestureDetector(
+                            onTap: () async {
+                              final image = await controller.pickImage();
+                              if (image != null) {
+                                setState(() {
+                                  selectedImage = image;
+                                });
+                              }
+                            },
+                            child: Container(
+                              width: double.infinity,
+                              height: 160,
+                              decoration: BoxDecoration(
+                                color: inputFill,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color:
+                                      isDark
+                                          ? const Color(0xFF546E7A)
+                                          : Colors.grey.shade300,
+                                  width: 2,
+                                ),
                               ),
-                            )
-                          : Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.add_photo_alternate,
-                                  size: 48,
-                                  color: isDark ? const Color(0xFF90A4AE) : Colors.grey.shade400,
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  'Tap to add image',
-                                  style: TextStyle(
-                                    color: labelColor,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ],
+                              child:
+                                  selectedImage != null
+                                      ? ClipRRect(
+                                        borderRadius: BorderRadius.circular(10),
+                                        child: Image.file(
+                                          selectedImage!,
+                                          width: double.infinity,
+                                          height: 160,
+                                          fit: BoxFit.cover,
+                                        ),
+                                      )
+                                      : Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.add_photo_alternate,
+                                            size: 48,
+                                            color:
+                                                isDark
+                                                    ? const Color(0xFF90A4AE)
+                                                    : Colors.grey.shade400,
+                                          ),
+                                          const SizedBox(height: 8),
+                                          Text(
+                                            'Tap to add image',
+                                            style: TextStyle(
+                                              color: labelColor,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                             ),
+                          ),
+                          const SizedBox(height: 16),
+                          TextField(
+                            controller: nameController,
+                            style: TextStyle(
+                              color: isDark ? Colors.white : Colors.black87,
+                            ),
+                            decoration: InputDecoration(
+                              labelText: 'Service Name *',
+                              labelStyle: TextStyle(color: labelColor),
+                              border: const OutlineInputBorder(),
+                              prefixIcon: Icon(
+                                Icons.title,
+                                color: isDark ? const Color(0xFF90A4AE) : null,
+                              ),
+                              filled: true,
+                              fillColor: inputFill,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: priceController,
+                            style: TextStyle(
+                              color: isDark ? Colors.white : Colors.black87,
+                            ),
+                            decoration: InputDecoration(
+                              labelText: 'Price *',
+                              labelStyle: TextStyle(color: labelColor),
+                              border: const OutlineInputBorder(),
+                              prefixIcon: Icon(
+                                Icons.attach_money,
+                                color: isDark ? const Color(0xFF90A4AE) : null,
+                              ),
+                              hintText: 'e.g., Rp 100.000/unit',
+                              hintStyle: TextStyle(
+                                color:
+                                    isDark
+                                        ? const Color(0xFF546E7A)
+                                        : Colors.grey.shade400,
+                              ),
+                              filled: true,
+                              fillColor: inputFill,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: descController,
+                            style: TextStyle(
+                              color: isDark ? Colors.white : Colors.black87,
+                            ),
+                            decoration: InputDecoration(
+                              labelText: 'Description',
+                              labelStyle: TextStyle(color: labelColor),
+                              border: const OutlineInputBorder(),
+                              prefixIcon: Icon(
+                                Icons.description,
+                                color: isDark ? const Color(0xFF90A4AE) : null,
+                              ),
+                              filled: true,
+                              fillColor: inputFill,
+                            ),
+                            maxLines: 3,
+                          ),
+                          const SizedBox(height: 12),
+                          DropdownButtonFormField<String>(
+                            value: selectedIcon,
+                            dropdownColor: dialogBg,
+                            style: TextStyle(
+                              color: isDark ? Colors.white : Colors.black87,
+                            ),
+                            decoration: InputDecoration(
+                              labelText: 'Icon',
+                              labelStyle: TextStyle(color: labelColor),
+                              border: const OutlineInputBorder(),
+                              prefixIcon: Icon(
+                                Icons.widgets,
+                                color: isDark ? const Color(0xFF90A4AE) : null,
+                              ),
+                              filled: true,
+                              fillColor: inputFill,
+                            ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: 'build',
+                                child: Text('Build'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'format_paint',
+                                child: Text('Paint'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'settings',
+                                child: Text('Settings'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'sports_motorsports',
+                                child: Text('Helmet'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'oil_barrel',
+                                child: Text('Oil'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'water_drop',
+                                child: Text('Water'),
+                              ),
+                            ],
+                            onChanged: (value) {
+                              setState(() {
+                                selectedIcon = value!;
+                              });
+                            },
+                          ),
+                          const SizedBox(height: 12),
+                          DropdownButtonFormField<String>(
+                            value: selectedColor,
+                            dropdownColor: dialogBg,
+                            style: TextStyle(
+                              color: isDark ? Colors.white : Colors.black87,
+                            ),
+                            decoration: InputDecoration(
+                              labelText: 'Color',
+                              labelStyle: TextStyle(color: labelColor),
+                              border: const OutlineInputBorder(),
+                              prefixIcon: Icon(
+                                Icons.color_lens,
+                                color: isDark ? const Color(0xFF90A4AE) : null,
+                              ),
+                              filled: true,
+                              fillColor: inputFill,
+                            ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: 'blue',
+                                child: Text('Blue'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'green',
+                                child: Text('Green'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'red',
+                                child: Text('Red'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'orange',
+                                child: Text('Orange'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'purple',
+                                child: Text('Purple'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'teal',
+                                child: Text('Teal'),
+                              ),
+                            ],
+                            onChanged: (value) {
+                              setState(() {
+                                selectedColor = value!;
+                              });
+                            },
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: nameController,
-                  style: TextStyle(color: isDark ? Colors.white : Colors.black87),
-                  decoration: InputDecoration(
-                    labelText: 'Service Name *',
-                    labelStyle: TextStyle(color: labelColor),
-                    border: const OutlineInputBorder(),
-                    prefixIcon: Icon(
-                      Icons.title,
-                      color: isDark ? const Color(0xFF90A4AE) : null,
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(
+                        'Cancel',
+                        style: TextStyle(
+                          color:
+                              isDark
+                                  ? const Color(0xFF90A4AE)
+                                  : Colors.grey.shade700,
+                        ),
+                      ),
                     ),
-                    filled: true,
-                    fillColor: inputFill,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: priceController,
-                  style: TextStyle(color: isDark ? Colors.white : Colors.black87),
-                  decoration: InputDecoration(
-                    labelText: 'Price *',
-                    labelStyle: TextStyle(color: labelColor),
-                    border: const OutlineInputBorder(),
-                    prefixIcon: Icon(
-                      Icons.attach_money,
-                      color: isDark ? const Color(0xFF90A4AE) : null,
+                    ElevatedButton(
+                      onPressed: () async {
+                        if (nameController.text.isEmpty) {
+                          Get.snackbar('Error', 'Service name is required');
+                          return;
+                        }
+
+                        // Upload image first if selected
+                        String? imageUrl;
+                        if (selectedImage != null) {
+                          imageUrl = await controller.uploadImage(
+                            selectedImage!,
+                            nameController.text,
+                          );
+                        }
+
+                        final newService = ServiceModel(
+                          id: '', // Supabase will generate UUID
+                          name: nameController.text,
+                          price:
+                              priceController.text.isEmpty
+                                  ? 'Rp 0'
+                                  : priceController.text,
+                          description:
+                              descController.text.isEmpty
+                                  ? 'No description'
+                                  : descController.text,
+                          icon: selectedIcon,
+                          color: selectedColor,
+                          imageUrl: imageUrl,
+                        );
+
+                        await controller.createService(newService);
+                        Navigator.pop(context);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor:
+                            isDark ? const Color(0xFF66BB6A) : Colors.green,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: const Text('Create'),
                     ),
-                    hintText: 'e.g., Rp 100.000/unit',
-                    hintStyle: TextStyle(
-                      color: isDark ? const Color(0xFF546E7A) : Colors.grey.shade400,
-                    ),
-                    filled: true,
-                    fillColor: inputFill,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: descController,
-                  style: TextStyle(color: isDark ? Colors.white : Colors.black87),
-                  decoration: InputDecoration(
-                    labelText: 'Description',
-                    labelStyle: TextStyle(color: labelColor),
-                    border: const OutlineInputBorder(),
-                    prefixIcon: Icon(
-                      Icons.description,
-                      color: isDark ? const Color(0xFF90A4AE) : null,
-                    ),
-                    filled: true,
-                    fillColor: inputFill,
-                  ),
-                  maxLines: 3,
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  value: selectedIcon,
-                  dropdownColor: dialogBg,
-                  style: TextStyle(color: isDark ? Colors.white : Colors.black87),
-                  decoration: InputDecoration(
-                    labelText: 'Icon',
-                    labelStyle: TextStyle(color: labelColor),
-                    border: const OutlineInputBorder(),
-                    prefixIcon: Icon(
-                      Icons.widgets,
-                      color: isDark ? const Color(0xFF90A4AE) : null,
-                    ),
-                    filled: true,
-                    fillColor: inputFill,
-                  ),
-                  items: const [
-                    DropdownMenuItem(value: 'build', child: Text('Build')),
-                    DropdownMenuItem(value: 'format_paint', child: Text('Paint')),
-                    DropdownMenuItem(value: 'settings', child: Text('Settings')),
-                    DropdownMenuItem(value: 'sports_motorsports', child: Text('Helmet')),
-                    DropdownMenuItem(value: 'oil_barrel', child: Text('Oil')),
-                    DropdownMenuItem(value: 'water_drop', child: Text('Water')),
                   ],
-                  onChanged: (value) {
-                    setState(() {
-                      selectedIcon = value!;
-                    });
-                  },
                 ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  value: selectedColor,
-                  dropdownColor: dialogBg,
-                  style: TextStyle(color: isDark ? Colors.white : Colors.black87),
-                  decoration: InputDecoration(
-                    labelText: 'Color',
-                    labelStyle: TextStyle(color: labelColor),
-                    border: const OutlineInputBorder(),
-                    prefixIcon: Icon(
-                      Icons.color_lens,
-                      color: isDark ? const Color(0xFF90A4AE) : null,
-                    ),
-                    filled: true,
-                    fillColor: inputFill,
-                  ),
-                  items: const [
-                    DropdownMenuItem(value: 'blue', child: Text('Blue')),
-                    DropdownMenuItem(value: 'green', child: Text('Green')),
-                    DropdownMenuItem(value: 'red', child: Text('Red')),
-                    DropdownMenuItem(value: 'orange', child: Text('Orange')),
-                    DropdownMenuItem(value: 'purple', child: Text('Purple')),
-                    DropdownMenuItem(value: 'teal', child: Text('Teal')),
-                  ],
-                  onChanged: (value) {
-                    setState(() {
-                      selectedColor = value!;
-                    });
-                  },
-                ),
-              ],
-            ),
-            ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(
-                'Cancel',
-                style: TextStyle(
-                  color: isDark ? const Color(0xFF90A4AE) : Colors.grey.shade700,
-                ),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                if (nameController.text.isEmpty) {
-                  Get.snackbar('Error', 'Service name is required');
-                  return;
-                }
-
-                // Upload image first if selected
-                String? imageUrl;
-                if (selectedImage != null) {
-                  imageUrl = await controller.uploadImage(
-                    selectedImage!,
-                    nameController.text,
-                  );
-                }
-
-                final newService = ServiceModel(
-                  id: '', // Supabase will generate UUID
-                  name: nameController.text,
-                  price: priceController.text.isEmpty
-                      ? 'Rp 0'
-                      : priceController.text,
-                  description: descController.text.isEmpty
-                      ? 'No description'
-                      : descController.text,
-                  icon: selectedIcon,
-                  color: selectedColor,
-                  imageUrl: imageUrl,
-                );
-
-                await controller.createService(newService);
-                Navigator.pop(context);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: isDark ? const Color(0xFF66BB6A) : Colors.green,
-                foregroundColor: Colors.white,
-              ),
-              child: const Text('Create'),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -735,253 +796,307 @@ class CrudFirestorePage extends StatelessWidget {
 
     showDialog(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setState) => AlertDialog(
-          backgroundColor: dialogBg,
-          title: Row(
-            children: [
-              Icon(
-                Icons.edit,
-                color: isDark ? const Color(0xFFFFB74D) : Colors.orange,
-              ),
-              const SizedBox(width: 12),
-              Text(
-                'Edit Service',
-                style: TextStyle(
-                  color: isDark ? const Color(0xFFECEFF1) : Colors.black87,
-                ),
-              ),
-            ],
-          ),
-          content: SizedBox(
-            width: MediaQuery.of(context).size.width * 0.9,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // ========================================
-                  // IMAGE PICKER SECTION
-                  // ========================================
-                  GestureDetector(
-                    onTap: () async {
-                      final image = await controller.pickImage();
-                      if (image != null) {
-                        setState(() {
-                          selectedImage = image;
-                          existingImageUrl = null; // Clear existing URL when new image selected
-                        });
-                      }
-                    },
-                    child: Container(
-                      width: double.infinity,
-                      height: 160,
-                      decoration: BoxDecoration(
-                        color: inputFill,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: isDark ? const Color(0xFF546E7A) : Colors.grey.shade300,
-                          width: 2,
+      builder:
+          (context) => StatefulBuilder(
+            builder:
+                (context, setState) => AlertDialog(
+                  backgroundColor: dialogBg,
+                  title: Row(
+                    children: [
+                      Icon(
+                        Icons.edit,
+                        color: isDark ? const Color(0xFFFFB74D) : Colors.orange,
+                      ),
+                      const SizedBox(width: 12),
+                      Text(
+                        'Edit Service',
+                        style: TextStyle(
+                          color:
+                              isDark ? const Color(0xFFECEFF1) : Colors.black87,
                         ),
                       ),
-                      child: selectedImage != null
-                          ? Stack(
-                              children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(10),
-                                  child: Image.file(
-                                    selectedImage!,
-                                    width: double.infinity,
-                                    height: 160,
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                              Positioned(
-                                top: 8,
-                                right: 8,
-                                child: CircleAvatar(
-                                  backgroundColor: Colors.black54,
-                                  radius: 16,
-                                  child: IconButton(
-                                    padding: EdgeInsets.zero,
-                                    icon: const Icon(Icons.close, size: 16, color: Colors.white),
-                                    onPressed: () {
-                                      setState(() {
-                                        selectedImage = null;
-                                        existingImageUrl = service.imageUrl;
-                                      });
-                                    },
-                                  ),
+                    ],
+                  ),
+                  content: SizedBox(
+                    width: MediaQuery.of(context).size.width * 0.9,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // ========================================
+                          // IMAGE PICKER SECTION
+                          // ========================================
+                          GestureDetector(
+                            onTap: () async {
+                              final image = await controller.pickImage();
+                              if (image != null) {
+                                setState(() {
+                                  selectedImage = image;
+                                  existingImageUrl =
+                                      null; // Clear existing URL when new image selected
+                                });
+                              }
+                            },
+                            child: Container(
+                              width: double.infinity,
+                              height: 160,
+                              decoration: BoxDecoration(
+                                color: inputFill,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color:
+                                      isDark
+                                          ? const Color(0xFF546E7A)
+                                          : Colors.grey.shade300,
+                                  width: 2,
                                 ),
                               ),
-                            ],
-                          )
-                        : existingImageUrl != null && existingImageUrl!.isNotEmpty
-                            ? Stack(
-                                children: [
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(10),
-                                    child: Image.network(
-                                      existingImageUrl!,
-                                      fit: BoxFit.cover,
-                                      width: double.infinity,
-                                      height: double.infinity,
-                                      errorBuilder: (context, error, stackTrace) {
-                                        return Column(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            Icon(
-                                              Icons.broken_image,
-                                              size: 48,
-                                              color: isDark ? const Color(0xFF90A4AE) : Colors.grey.shade400,
+                              child:
+                                  selectedImage != null
+                                      ? Stack(
+                                        children: [
+                                          ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              10,
                                             ),
-                                            const SizedBox(height: 8),
-                                            Text(
-                                              'Failed to load image',
-                                              style: TextStyle(
-                                                color: labelColor,
-                                                fontSize: 12,
+                                            child: Image.file(
+                                              selectedImage!,
+                                              width: double.infinity,
+                                              height: 160,
+                                              fit: BoxFit.cover,
+                                            ),
+                                          ),
+                                          Positioned(
+                                            top: 8,
+                                            right: 8,
+                                            child: CircleAvatar(
+                                              backgroundColor: Colors.black54,
+                                              radius: 16,
+                                              child: IconButton(
+                                                padding: EdgeInsets.zero,
+                                                icon: const Icon(
+                                                  Icons.close,
+                                                  size: 16,
+                                                  color: Colors.white,
+                                                ),
+                                                onPressed: () {
+                                                  setState(() {
+                                                    selectedImage = null;
+                                                    existingImageUrl =
+                                                        service.imageUrl;
+                                                  });
+                                                },
                                               ),
                                             ),
-                                          ],
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                  Positioned(
-                                    top: 8,
-                                    right: 8,
-                                    child: CircleAvatar(
-                                      backgroundColor: Colors.black54,
-                                      radius: 16,
-                                      child: IconButton(
-                                        padding: EdgeInsets.zero,
-                                        icon: const Icon(Icons.close, size: 16, color: Colors.white),
-                                        onPressed: () {
-                                          setState(() {
-                                            existingImageUrl = null;
-                                          });
-                                        },
+                                          ),
+                                        ],
+                                      )
+                                      : existingImageUrl != null &&
+                                          existingImageUrl!.isNotEmpty
+                                      ? Stack(
+                                        children: [
+                                          ClipRRect(
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
+                                            child: Image.network(
+                                              existingImageUrl!,
+                                              fit: BoxFit.cover,
+                                              width: double.infinity,
+                                              height: double.infinity,
+                                              errorBuilder: (
+                                                context,
+                                                error,
+                                                stackTrace,
+                                              ) {
+                                                return Column(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.center,
+                                                  children: [
+                                                    Icon(
+                                                      Icons.broken_image,
+                                                      size: 48,
+                                                      color:
+                                                          isDark
+                                                              ? const Color(
+                                                                0xFF90A4AE,
+                                                              )
+                                                              : Colors
+                                                                  .grey
+                                                                  .shade400,
+                                                    ),
+                                                    const SizedBox(height: 8),
+                                                    Text(
+                                                      'Failed to load image',
+                                                      style: TextStyle(
+                                                        color: labelColor,
+                                                        fontSize: 12,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                          Positioned(
+                                            top: 8,
+                                            right: 8,
+                                            child: CircleAvatar(
+                                              backgroundColor: Colors.black54,
+                                              radius: 16,
+                                              child: IconButton(
+                                                padding: EdgeInsets.zero,
+                                                icon: const Icon(
+                                                  Icons.close,
+                                                  size: 16,
+                                                  color: Colors.white,
+                                                ),
+                                                onPressed: () {
+                                                  setState(() {
+                                                    existingImageUrl = null;
+                                                  });
+                                                },
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      )
+                                      : Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.add_photo_alternate,
+                                            size: 48,
+                                            color:
+                                                isDark
+                                                    ? const Color(0xFF90A4AE)
+                                                    : Colors.grey.shade400,
+                                          ),
+                                          const SizedBox(height: 8),
+                                          Text(
+                                            'Tap to change image',
+                                            style: TextStyle(
+                                              color: labelColor,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ),
-                                  ),
-                                ],
-                              )
-                            : Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.add_photo_alternate,
-                                    size: 48,
-                                    color: isDark ? const Color(0xFF90A4AE) : Colors.grey.shade400,
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    'Tap to change image',
-                                    style: TextStyle(
-                                      color: labelColor,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          TextField(
+                            controller: nameController,
+                            style: TextStyle(
+                              color: isDark ? Colors.white : Colors.black87,
+                            ),
+                            decoration: InputDecoration(
+                              labelText: 'Service Name',
+                              labelStyle: TextStyle(color: labelColor),
+                              border: const OutlineInputBorder(),
+                              filled: true,
+                              fillColor: inputFill,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: priceController,
+                            style: TextStyle(
+                              color: isDark ? Colors.white : Colors.black87,
+                            ),
+                            decoration: InputDecoration(
+                              labelText: 'Price',
+                              labelStyle: TextStyle(color: labelColor),
+                              border: const OutlineInputBorder(),
+                              filled: true,
+                              fillColor: inputFill,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: descController,
+                            style: TextStyle(
+                              color: isDark ? Colors.white : Colors.black87,
+                            ),
+                            decoration: InputDecoration(
+                              labelText: 'Description',
+                              labelStyle: TextStyle(color: labelColor),
+                              border: const OutlineInputBorder(),
+                              filled: true,
+                              fillColor: inputFill,
+                            ),
+                            maxLines: 3,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(
+                        'Cancel',
+                        style: TextStyle(
+                          color:
+                              isDark
+                                  ? const Color(0xFF90A4AE)
+                                  : Colors.grey.shade700,
+                        ),
+                      ),
+                    ),
+                    ElevatedButton(
+                      onPressed: () async {
+                        // Upload new image if selected
+                        String? imageUrl = existingImageUrl;
+                        if (selectedImage != null) {
+                          // Delete old image if exists
+                          if (service.imageUrl != null &&
+                              service.imageUrl!.isNotEmpty) {
+                            await controller.deleteImage(service.imageUrl!);
+                          }
+
+                          // Upload new image
+                          imageUrl = await controller.uploadImage(
+                            selectedImage!,
+                            nameController.text,
+                          );
+                        } else if (existingImageUrl == null &&
+                            service.imageUrl != null) {
+                          // User removed the image
+                          await controller.deleteImage(service.imageUrl!);
+                        }
+
+                        final updatedService = ServiceModel(
+                          id: service.id,
+                          name: nameController.text,
+                          price: priceController.text,
+                          description: descController.text,
+                          icon: service.icon,
+                          color: service.color,
+                          colorHex: service.colorHex,
+                          imageUrl:
+                              imageUrl, // Explicitly set imageUrl (can be null)
+                          createdAt: service.createdAt,
+                          updatedAt: service.updatedAt,
+                        );
+
+                        await controller.updateService(
+                          service.id,
+                          updatedService,
+                        );
+                        Navigator.pop(context);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor:
+                            isDark ? const Color(0xFFFFB74D) : Colors.orange,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: const Text('Update'),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: nameController,
-                  style: TextStyle(color: isDark ? Colors.white : Colors.black87),
-                  decoration: InputDecoration(
-                    labelText: 'Service Name',
-                    labelStyle: TextStyle(color: labelColor),
-                    border: const OutlineInputBorder(),
-                    filled: true,
-                    fillColor: inputFill,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: priceController,
-                  style: TextStyle(color: isDark ? Colors.white : Colors.black87),
-                  decoration: InputDecoration(
-                    labelText: 'Price',
-                    labelStyle: TextStyle(color: labelColor),
-                    border: const OutlineInputBorder(),
-                    filled: true,
-                    fillColor: inputFill,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: descController,
-                  style: TextStyle(color: isDark ? Colors.white : Colors.black87),
-                  decoration: InputDecoration(
-                    labelText: 'Description',
-                    labelStyle: TextStyle(color: labelColor),
-                    border: const OutlineInputBorder(),
-                    filled: true,
-                    fillColor: inputFill,
-                  ),
-                  maxLines: 3,
-                ),
-              ],
-            ),
-            ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(
-                'Cancel',
-                style: TextStyle(
-                  color: isDark ? const Color(0xFF90A4AE) : Colors.grey.shade700,
-                ),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                // Upload new image if selected
-                String? imageUrl = existingImageUrl;
-                if (selectedImage != null) {
-                  // Delete old image if exists
-                  if (service.imageUrl != null && service.imageUrl!.isNotEmpty) {
-                    await controller.deleteImage(service.imageUrl!);
-                  }
-
-                  // Upload new image
-                  imageUrl = await controller.uploadImage(
-                    selectedImage!,
-                    nameController.text,
-                  );
-                } else if (existingImageUrl == null && service.imageUrl != null) {
-                  // User removed the image
-                  await controller.deleteImage(service.imageUrl!);
-                }
-
-                final updatedService = ServiceModel(
-                  id: service.id,
-                  name: nameController.text,
-                  price: priceController.text,
-                  description: descController.text,
-                  icon: service.icon,
-                  color: service.color,
-                  colorHex: service.colorHex,
-                  imageUrl: imageUrl,  // Explicitly set imageUrl (can be null)
-                  createdAt: service.createdAt,
-                  updatedAt: service.updatedAt,
-                );
-
-                await controller.updateService(service.id, updatedService);
-                Navigator.pop(context);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: isDark ? const Color(0xFFFFB74D) : Colors.orange,
-                foregroundColor: Colors.white,
-              ),
-              child: const Text('Update'),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -999,48 +1114,48 @@ class CrudFirestorePage extends StatelessWidget {
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: dialogBg,
-        title: Row(
-          children: [
-            Icon(
-              Icons.warning, 
-              color: isDark ? const Color(0xFFEF5350) : Colors.red,
+      builder:
+          (context) => AlertDialog(
+            backgroundColor: dialogBg,
+            title: Row(
+              children: [
+                Icon(
+                  Icons.warning,
+                  color: isDark ? const Color(0xFFEF5350) : Colors.red,
+                ),
+                const SizedBox(width: 12),
+                Text('Delete Service', style: TextStyle(color: textColor)),
+              ],
             ),
-            const SizedBox(width: 12),
-            Text(
-              'Delete Service',
+            content: Text(
+              'Are you sure you want to delete "${service.name}"?\n\nThis action cannot be undone!',
               style: TextStyle(color: textColor),
             ),
-          ],
-        ),
-        content: Text(
-          'Are you sure you want to delete "${service.name}"?\n\nThis action cannot be undone!',
-          style: TextStyle(color: textColor),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              'Cancel',
-              style: TextStyle(
-                color: isDark ? const Color(0xFF90A4AE) : Colors.grey.shade700,
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(
+                  'Cancel',
+                  style: TextStyle(
+                    color:
+                        isDark ? const Color(0xFF90A4AE) : Colors.grey.shade700,
+                  ),
+                ),
               ),
-            ),
+              ElevatedButton(
+                onPressed: () async {
+                  await controller.deleteService(service.id);
+                  Navigator.pop(context);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor:
+                      isDark ? const Color(0xFFEF5350) : Colors.red,
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text('Delete'),
+              ),
+            ],
           ),
-          ElevatedButton(
-            onPressed: () async {
-              await controller.deleteService(service.id);
-              Navigator.pop(context);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: isDark ? const Color(0xFFEF5350) : Colors.red,
-              foregroundColor: Colors.white,
-            ),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
     );
   }
 
@@ -1055,135 +1170,169 @@ class CrudFirestorePage extends StatelessWidget {
   ) {
     final dialogBg = isDark ? const Color(0xFF263238) : Colors.white;
     final textColor = isDark ? const Color(0xFFECEFF1) : Colors.black87;
-    final subtitleColor = isDark ? const Color(0xFF90A4AE) : Colors.grey.shade700;
+    final subtitleColor =
+        isDark ? const Color(0xFF90A4AE) : Colors.grey.shade700;
     final inputFill = isDark ? const Color(0xFF1E1E1E) : Colors.grey.shade50;
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: dialogBg,
-        title: Row(
-          children: [
-            Icon(service.getIcon(), color: service.getColor()),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                service.name,
-                style: TextStyle(
-                  fontSize: 18,
-                  color: textColor,
-                ),
-              ),
-            ),
-          ],
-        ),
-        content: SizedBox(
-          width: MediaQuery.of(context).size.width * 0.9,
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+      builder:
+          (context) => AlertDialog(
+            backgroundColor: dialogBg,
+            title: Row(
               children: [
-                // ========================================
-                // IMAGE PREVIEW
-                // ========================================
-                if (service.imageUrl != null && service.imageUrl!.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: Image.network(
-                        service.imageUrl!,
-                        width: double.infinity,
-                        height: 200,
-                        fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          width: double.infinity,
-                          height: 200,
-                          decoration: BoxDecoration(
-                            color: inputFill,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: isDark ? const Color(0xFF546E7A) : Colors.grey.shade300,
-                            ),
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.broken_image,
-                                size: 48,
-                                color: isDark ? const Color(0xFF90A4AE) : Colors.grey.shade400,
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                'Failed to load image',
-                                style: TextStyle(
-                                  color: subtitleColor,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
+                Icon(service.getIcon(), color: service.getColor()),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    service.name,
+                    style: TextStyle(fontSize: 18, color: textColor),
                   ),
                 ),
-              _buildDetailRow('ID', service.id, textColor, subtitleColor),
-              _buildDetailRow('Price', service.price, textColor, subtitleColor),
-              _buildDetailRow('Description', service.description, textColor, subtitleColor),
-              _buildDetailRow('Icon', service.icon, textColor, subtitleColor),
-              _buildDetailRow('Color', service.color, textColor, subtitleColor),
-              if (service.imageUrl != null && service.imageUrl!.isNotEmpty)
-                _buildDetailRow('Image', 'Available', textColor, subtitleColor),
-              if (service.createdAt != null)
-                _buildDetailRow(
-                  'Created',
-                  _formatDate(service.createdAt!),
-                  textColor,
-                  subtitleColor,
+              ],
+            ),
+            content: SizedBox(
+              width: MediaQuery.of(context).size.width * 0.9,
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // ========================================
+                    // IMAGE PREVIEW
+                    // ========================================
+                    if (service.imageUrl != null &&
+                        service.imageUrl!.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.network(
+                            service.imageUrl!,
+                            width: double.infinity,
+                            height: 200,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                width: double.infinity,
+                                height: 200,
+                                decoration: BoxDecoration(
+                                  color: inputFill,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color:
+                                        isDark
+                                            ? const Color(0xFF546E7A)
+                                            : Colors.grey.shade300,
+                                  ),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.broken_image,
+                                      size: 48,
+                                      color:
+                                          isDark
+                                              ? const Color(0xFF90A4AE)
+                                              : Colors.grey.shade400,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      'Failed to load image',
+                                      style: TextStyle(
+                                        color: subtitleColor,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    _buildDetailRow('ID', service.id, textColor, subtitleColor),
+                    _buildDetailRow(
+                      'Price',
+                      service.price,
+                      textColor,
+                      subtitleColor,
+                    ),
+                    _buildDetailRow(
+                      'Description',
+                      service.description,
+                      textColor,
+                      subtitleColor,
+                    ),
+                    _buildDetailRow(
+                      'Icon',
+                      service.icon,
+                      textColor,
+                      subtitleColor,
+                    ),
+                    _buildDetailRow(
+                      'Color',
+                      service.color,
+                      textColor,
+                      subtitleColor,
+                    ),
+                    if (service.imageUrl != null &&
+                        service.imageUrl!.isNotEmpty)
+                      _buildDetailRow(
+                        'Image',
+                        'Available',
+                        textColor,
+                        subtitleColor,
+                      ),
+                    if (service.createdAt != null)
+                      _buildDetailRow(
+                        'Created',
+                        _formatDate(service.createdAt!),
+                        textColor,
+                        subtitleColor,
+                      ),
+                    if (service.updatedAt != null)
+                      _buildDetailRow(
+                        'Updated',
+                        _formatDate(service.updatedAt!),
+                        textColor,
+                        subtitleColor,
+                      ),
+                  ],
                 ),
-              if (service.updatedAt != null)
-                _buildDetailRow(
-                  'Updated',
-                  _formatDate(service.updatedAt!),
-                  textColor,
-                  subtitleColor,
-                ),
-            ],
-          ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              'Close',
-              style: TextStyle(
-                color: isDark ? const Color(0xFF90A4AE) : Colors.grey.shade700,
               ),
             ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(
+                  'Close',
+                  style: TextStyle(
+                    color:
+                        isDark ? const Color(0xFF90A4AE) : Colors.grey.shade700,
+                  ),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                  _showEditDialog(context, service, controller, isDark);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor:
+                      isDark ? const Color(0xFF64B5F6) : Colors.blue,
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text('Edit'),
+              ),
+            ],
           ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              _showEditDialog(context, service, controller, isDark);
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: isDark ? const Color(0xFF64B5F6) : Colors.blue,
-              foregroundColor: Colors.white,
-            ),
-            child: const Text('Edit'),
-          ),
-        ],
-      ),
     );
   }
 
   Widget _buildDetailRow(
-    String label, 
+    String label,
     String value,
     Color textColor,
     Color subtitleColor,
@@ -1203,12 +1352,7 @@ class CrudFirestorePage extends StatelessWidget {
               ),
             ),
           ),
-          Expanded(
-            child: Text(
-              value,
-              style: TextStyle(color: textColor),
-            ),
-          ),
+          Expanded(child: Text(value, style: TextStyle(color: textColor))),
         ],
       ),
     );

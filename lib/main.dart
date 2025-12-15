@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+
+// Models
+import 'models/service_model.dart';
 
 // Services
 import 'services/local_storage_service.dart';
 import 'services/hive_service.dart';
 import 'services/env_config.dart';
+import 'services/notification_handler.dart';
 
 // Controllers
 import 'controllers/auth_controller.dart';
@@ -14,6 +20,8 @@ import 'controllers/theme_controller.dart';
 import 'controllers/note_controller.dart';
 import 'controllers/todo_controller.dart';
 import 'controllers/location_controller.dart';
+import 'controllers/order_controller.dart';
+import 'controllers/notification_controller.dart';
 
 // Views
 import 'views/splash_screen.dart';
@@ -23,11 +31,13 @@ import 'views/crud_test_page.dart';
 import 'views/notes_page.dart';
 import 'views/todos_page.dart';
 import 'views/orders_page.dart';
+import 'views/order_page.dart';
 import 'views/profile_page.dart';
 import 'views/setting_page.dart';
 import 'views/map_page.dart';
 import 'views/network_location_view.dart';
 import 'views/gps_location_view.dart';
+import 'views/notification_history_page.dart';
 
 // Bindings
 import 'bindings/network_location_binding.dart';
@@ -165,6 +175,20 @@ void main() async {
   print('✅ Hive initialized successfully\n');
 
   // ========================================
+  // INITIALIZE FIREBASE
+  // ========================================
+  print('🔥 Initializing Firebase...');
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    print('✅ Firebase initialized successfully\n');
+  } catch (e) {
+    print('⚠️ Firebase initialization failed: $e');
+    print('   This is normal if Firebase is not configured yet\n');
+  }
+
+  // ========================================
   // INITIALIZE CONTROLLERS
   // ========================================
   print('🎮 Initializing Controllers...');
@@ -190,6 +214,27 @@ void main() async {
   // Initialize LocationController
   Get.put(LocationController());
   print('✅ LocationController initialized');
+
+  // Initialize OrderController
+  Get.put(OrderController());
+  print('✅ OrderController initialized');
+
+  // Initialize NotificationController
+  Get.put(NotificationController());
+  print('✅ NotificationController initialized');
+
+  // ========================================
+  // INITIALIZE NOTIFICATION HANDLER
+  // ========================================
+  print('📱 Initializing Notification Handler...');
+  try {
+    final notificationHandler = NotificationHandler();
+    await notificationHandler.initPushNotification();
+    print('✅ Notification Handler initialized successfully\n');
+  } catch (e) {
+    print('⚠️ Notification Handler initialization failed: $e');
+    print('   This is normal if Firebase is not configured yet\n');
+  }
 
   print('\n✨ All controllers initialized successfully\n');
 
@@ -288,6 +333,21 @@ class MyApp extends StatelessWidget {
           name: '/orders',
           page: () => const OrdersPage(),
           transition: Transition.fade,
+          transitionDuration: const Duration(milliseconds: 300),
+        ),
+        GetPage(
+          name: '/notifications',
+          page: () => NotificationHistoryPage(),
+          transition: Transition.rightToLeft,
+          transitionDuration: const Duration(milliseconds: 300),
+        ),
+        GetPage(
+          name: '/order',
+          page: () {
+            final service = Get.arguments as ServiceModel;
+            return OrderPage(service: service);
+          },
+          transition: Transition.rightToLeft,
           transitionDuration: const Duration(milliseconds: 300),
         ),
         GetPage(

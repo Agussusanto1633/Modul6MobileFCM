@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "182119839980",
+    "project_id": "modul6mobilefcm",
+    "storage_bucket": "modul6mobilefcm.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:182119839980:android:8d2a3127de04e1bfab4dc9",
+        "android_client_info": {
+          "package_name": "com.example.cobaareleaseapk"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD2NHMzT3r4RAEVVuKydrpw4r9vgXgzZCU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

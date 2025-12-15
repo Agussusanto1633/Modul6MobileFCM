@@ -216,6 +216,29 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
             const SizedBox(height: 20),
 
+            // Seller/CRUD Section
+            _buildSectionTitle('Seller Dashboard'),
+            _buildSettingsCard(
+              children: [
+                _buildActionTile(
+                  icon: Icons.store,
+                  title: 'Mode Seller',
+                  subtitle: 'Kelola layanan dan pesanan',
+                  iconColor: Colors.green,
+                  onTap: () => Get.offNamed('/crud-test'),
+                ),
+                const Divider(height: 1),
+                _buildActionTile(
+                  icon: Icons.add_circle,
+                  title: 'Tambah Layanan',
+                  subtitle: 'Tambah layanan baru',
+                  iconColor: Colors.teal,
+                  onTap: () => Get.offNamed('/crud-test'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+
             // Akun Section (WITH SUPABASE) 🔥
             _buildSectionTitle('Akun & Keamanan 🔥'),
             _buildSettingsCard(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../services/hive_service.dart';
+import '../services/todo_notification_handler.dart';
 import '../models/todo_model.dart';
 
 // ============================================
@@ -11,7 +12,10 @@ class TodoController extends GetxController {
   var isLoading = false.obs;
   var todos = <TodoModel>[].obs;
   var selectedTodo = Rxn<TodoModel>();
-  
+
+  // Services
+  final TodoNotificationHandler _notificationHandler = TodoNotificationHandler();
+
   // Filter
   var showCompleted = true.obs;
   var showPending = true.obs;
@@ -19,8 +23,23 @@ class TodoController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    print('🎯 [TodoController] Starting initialization...');
+    // Initialize notification handler
+    _initializeNotifications();
     loadTodos();
     listenToTodos();
+  }
+
+  // Initialize notification handler
+  Future<void> _initializeNotifications() async {
+    try {
+      print('📱 [TodoController] Initializing notification handler...');
+      await _notificationHandler.initialize();
+      print('✅ [TodoController] Notification handler initialized');
+    } catch (e, stackTrace) {
+      print('❌ [TodoController] Error initializing notifications: $e');
+      print('❌ [TodoController] Stack trace: $stackTrace');
+    }
   }
 
   // ========================================
@@ -37,7 +56,7 @@ class TodoController extends GetxController {
       print('✅ [Hive] Loaded ${result.length} todos');
     } catch (e) {
       print('❌ [Hive] Error: $e');
-      
+
       Get.snackbar(
         '❌ Error',
         'Failed to load todos: $e',
@@ -61,17 +80,29 @@ class TodoController extends GetxController {
       isLoading.value = true;
       print('📦 [Hive] Creating todo...');
 
-      final newTodo = TodoModel.create(
-        title: title,
-        description: description,
-      );
+      final newTodo = TodoModel.create(title: title, description: description);
 
       await HiveService.addTodo(newTodo);
-      
-      // Reload todos
-      loadTodos();
+
+      // Reload todos without setting loading again
+      try {
+        final result = HiveService.getAllTodos();
+        todos.value = result;
+        print('✅ [Hive] Loaded ${result.length} todos');
+      } catch (e) {
+        print('❌ [Hive] Error reloading todos: $e');
+      }
 
       print('✅ [Hive] Todo created: ${newTodo.title}');
+
+      // Send notification using the working notification handler
+      print('🔔 [TodoController] Sending notification for new todo...');
+      await _notificationHandler.showNotification(
+        title: '✅ Todo Ditambahkan',
+        body:
+            '${newTodo.title}${newTodo.description.isNotEmpty ? '\n${newTodo.description}' : ''}',
+      );
+      print('✅ [TodoController] Notification sent successfully');
 
       Get.snackbar(
         '✅ Success',
@@ -81,9 +112,10 @@ class TodoController extends GetxController {
         colorText: Colors.white,
         duration: const Duration(seconds: 2),
       );
-    } catch (e) {
-      print('❌ [Hive] Error: $e');
-      
+    } catch (e, stackTrace) {
+      print('❌ [TodoController] Error creating todo: $e');
+      print('❌ [TodoController] Stack trace: $stackTrace');
+
       Get.snackbar(
         '❌ Error',
         e.toString(),
@@ -112,11 +144,18 @@ class TodoController extends GetxController {
       if (description != null) todo.description = description;
 
       await HiveService.updateTodo(todo);
-      
+
       // Reload todos
       loadTodos();
 
       print('✅ [Hive] Todo updated');
+
+      // Send notification using the working notification handler
+      await _notificationHandler.showNotification(
+        title: '📝 Todo Diperbarui',
+        body:
+            '${todo.title}${todo.description.isNotEmpty ? '\n${todo.description}' : ''}',
+      );
 
       Get.snackbar(
         '✅ Success',
@@ -127,7 +166,7 @@ class TodoController extends GetxController {
       );
     } catch (e) {
       print('❌ [Hive] Error: $e');
-      
+
       Get.snackbar(
         '❌ Error',
         e.toString(),
@@ -149,11 +188,17 @@ class TodoController extends GetxController {
       print('📦 [Hive] Deleting todo...');
 
       await HiveService.deleteTodo(todo);
-      
+
       // Reload todos
       loadTodos();
 
       print('✅ [Hive] Todo deleted');
+
+      // Send notification using the working notification handler
+      await _notificationHandler.showNotification(
+        title: '🗑️ Todo Dihapus',
+        body: 'Todo "${todo.title}" telah dihapus',
+      );
 
       Get.snackbar(
         '✅ Success',
@@ -164,7 +209,7 @@ class TodoController extends GetxController {
       );
     } catch (e) {
       print('❌ [Hive] Error: $e');
-      
+
       Get.snackbar(
         '❌ Error',
         e.toString(),
@@ -182,15 +227,29 @@ class TodoController extends GetxController {
   // ========================================
   Future<void> toggleCompletion(String todoId) async {
     try {
-      await HiveService.toggleTodoCompletion(todoId);
-      
-      // Reload todos
-      loadTodos();
+      // Find the todo before toggling
+      final todo = todos.firstWhereOrNull((t) => t.id == todoId);
+      if (todo != null) {
+        await HiveService.toggleTodoCompletion(todoId);
 
-      print('✅ [Hive] Todo completion toggled');
+        // Reload todos
+        loadTodos();
+
+        // Find the updated todo
+        final updatedTodo = todos.firstWhereOrNull((t) => t.id == todoId);
+        if (updatedTodo != null && updatedTodo.isCompleted) {
+          // Send completion notification only when marked as completed
+          await _notificationHandler.showNotification(
+            title: '🎉 Todo Selesai!',
+            body: 'Selamat! Anda telah menyelesaikan: ${updatedTodo.title}',
+          );
+        }
+
+        print('✅ [Hive] Todo completion toggled');
+      }
     } catch (e) {
       print('❌ [Hive] Error: $e');
-      
+
       Get.snackbar(
         '❌ Error',
         e.toString(),
@@ -207,9 +266,15 @@ class TodoController extends GetxController {
   Future<void> clearAllTodos() async {
     try {
       isLoading.value = true;
-      
+
       await HiveService.clearAllTodos();
       todos.clear();
+
+      // Send notification using the working notification handler
+      await _notificationHandler.showNotification(
+        title: '🧹 Semua Todo Dibersihkan',
+        body: 'Semua todo telah dihapus dari daftar',
+      );
 
       Get.snackbar(
         '✅ Success',
@@ -220,7 +285,7 @@ class TodoController extends GetxController {
       );
     } catch (e) {
       print('❌ [Hive] Error: $e');
-      
+
       Get.snackbar(
         '❌ Error',
         e.toString(),
@@ -238,7 +303,7 @@ class TodoController extends GetxController {
   // ========================================
   void listenToTodos() {
     print('📦 [Hive] Listening to todos (real-time)...');
-    
+
     HiveService.watchTodos().listen((todosList) {
       todos.value = todosList;
       print('🔄 [Hive] Todos updated: ${todosList.length} items');
@@ -248,7 +313,7 @@ class TodoController extends GetxController {
   // ========================================
   // FILTERS
   // ========================================
-  
+
   List<TodoModel> get filteredTodos {
     return todos.where((todo) {
       if (!showCompleted.value && todo.isCompleted) return false;
@@ -268,11 +333,11 @@ class TodoController extends GetxController {
   // ========================================
   // STATISTICS
   // ========================================
-  
+
   int get totalCount => todos.length;
   int get completedCount => completedTodos.length;
   int get pendingCount => pendingTodos.length;
-  
+
   double get completionRate {
     if (totalCount == 0) return 0.0;
     return (completedCount / totalCount) * 100;
@@ -281,7 +346,7 @@ class TodoController extends GetxController {
   // ========================================
   // TOGGLE FILTERS
   // ========================================
-  
+
   void toggleShowCompleted() {
     showCompleted.value = !showCompleted.value;
   }
@@ -293,7 +358,7 @@ class TodoController extends GetxController {
   // ========================================
   // SELECT TODO
   // ========================================
-  
+
   void selectTodo(TodoModel todo) {
     selectedTodo.value = todo;
   }
@@ -305,7 +370,7 @@ class TodoController extends GetxController {
   // ========================================
   // REFRESH
   // ========================================
-  
+
   void refresh() {
     loadTodos();
   }
@@ -313,8 +378,34 @@ class TodoController extends GetxController {
   // ========================================
   // PRINT DEBUG INFO
   // ========================================
-  
+
   void printDebugInfo() {
     HiveService.printAllTodos();
+  }
+
+  // ========================================
+  // TEST NOTIFICATIONS
+  // ========================================
+
+  Future<void> testNotification() async {
+    try {
+      await _notificationHandler.sendTestNotification();
+      Get.snackbar(
+        '🧪 Test',
+        'Notifikasi test telah dikirim',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.blue,
+        colorText: Colors.white,
+      );
+    } catch (e) {
+      print('❌ [TodoController] Error testing notification: $e');
+      Get.snackbar(
+        '❌ Error',
+        'Gagal mengirim notifikasi test',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    }
   }
 }

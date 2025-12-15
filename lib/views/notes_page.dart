@@ -95,7 +95,7 @@ class NotesPage extends StatelessWidget {
       ),
       // ✅ TAMBAHKAN BOTTOM NAVBAR DI SINI
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 2, // ← Index 1 karena ini halaman CRUD
+        currentIndex: 1, // ← Index 1 karena ini halaman Notes
         selectedItemColor: bottomNavSelected,
         unselectedItemColor: bottomNavUnselected,
         type: BottomNavigationBarType.fixed,
@@ -103,10 +103,6 @@ class NotesPage extends StatelessWidget {
         selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
         elevation: 8,
         items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
-          ),
           BottomNavigationBarItem(
             icon: Icon(Icons.edit),
             label: 'CRUD',
@@ -119,34 +115,17 @@ class NotesPage extends StatelessWidget {
             icon: Icon(Icons.check_box),
             label: 'Todos',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.location_on),
-            label: 'Map', // ← MENU MAP ADA DI SINI
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.settings),
-            label: 'Settings',
-          ),
         ],
         onTap: (index) {
           switch (index) {
             case 0:
-              Get.offAllNamed('/home'); // Ganti dengan route home Anda
+              Get.offAllNamed('/crud-test');
               break;
             case 1:
-              // Sudah di CRUD, tidak perlu navigasi
+              // Sudah di Notes, tidak perlu navigasi
               break;
             case 2:
-              Get.offAllNamed('/notes');
-              break;
-            case 3:
               Get.offAllNamed('/todos');
-              break;
-            case 4:
-              Get.offAllNamed('/map'); // ← KE HALAMAN MAP
-              break;
-            case 5:
-              Get.offAllNamed('/settings');
               break;
           }
         },

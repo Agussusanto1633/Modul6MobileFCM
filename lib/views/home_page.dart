@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import '../controllers/service_controller.dart';
 import '../controllers/auth_controller.dart';
+import '../controllers/notification_controller.dart';
 import 'service_detail_page.dart';
 
 class RepairServicePage extends StatefulWidget {
@@ -14,36 +15,35 @@ class RepairServicePage extends StatefulWidget {
 
 class _RepairServicePageState extends State<RepairServicePage>
     with TickerProviderStateMixin {
-  
   int? selectedIndex;
   double _itemSpacing = 15.0;
-  
+
   late AnimationController _pulseController;
   late AnimationController _rotateController;
   late Animation<double> _pulseAnimation;
   late Animation<double> _rotateAnimation;
-  
+
   bool _isPulsing = false;
   bool _isRotating = false;
 
   @override
   void initState() {
     super.initState();
-    
+
     _pulseController = AnimationController(
       duration: const Duration(milliseconds: 800),
       vsync: this,
     );
-    
+
     _pulseAnimation = Tween<double>(begin: 1.0, end: 1.15).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
-    
+
     _rotateController = AnimationController(
       duration: const Duration(milliseconds: 1500),
       vsync: this,
     );
-    
+
     _rotateAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _rotateController, curve: Curves.easeInOut),
     );
@@ -80,39 +80,122 @@ class _RepairServicePageState extends State<RepairServicePage>
     });
   }
 
+  // Helper method for bottom navigation items
+  Widget _buildBottomNavItem({
+    required IconData icon,
+    required IconData activeIcon,
+    required String label,
+    required bool isActive,
+    required Color color,
+    required Color unselectedColor,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: isActive ? color.withOpacity(0.1) : Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isActive ? activeIcon : icon,
+              color: isActive ? color : unselectedColor,
+              size: 24,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: TextStyle(
+                color: isActive ? color : unselectedColor,
+                fontSize: 11,
+                fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final serviceController = Get.find<ServiceController>();
     final authController = Get.find<AuthController>();
-    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     final mediaQuery = MediaQuery.of(context);
-    
+
     // ✅ DETECT DARK MODE
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
-    // ✅ ADAPTIVE COLORS
-    final appBarColor = isDark ? const Color(0xFF263238) : const Color(0xFF455A64);
-    final backgroundColor = isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF5F5F5);
-    final headerGradientStart = isDark ? const Color(0xFF263238) : const Color(0xFF455A64);
-    final headerGradientEnd = isDark ? const Color(0xFF37474F) : const Color(0xFF607D8B);
-    final emptyStateColor = isDark ? const Color(0xFF78909C) : Colors.grey.shade500;
+
+    // ✅ MODERN COLOR SCHEME - INSPIRED BY KLIKNCLEAN
+    final primaryColor = const Color(0xFF1E88E5); // Modern blue
+    final secondaryColor = const Color(0xFF00ACC1); // Teal accent
+    final accentColor = const Color(0xFFFF6F00); // Orange for CTAs
+    final successColor = const Color(0xFF43A047); // Green for success
+    final appBarColor = isDark ? const Color(0xFF0D47A1) : primaryColor;
+    final backgroundColor =
+        isDark ? const Color(0xFF121212) : const Color(0xFFF8F9FA);
+    final headerGradientStart = isDark ? const Color(0xFF1565C0) : primaryColor;
+    final headerGradientEnd = isDark ? const Color(0xFF1976D2) : secondaryColor;
+    final emptyStateColor =
+        isDark ? const Color(0xFF90A4AE) : Colors.grey.shade600;
     final bottomNavBg = isDark ? const Color(0xFF1E1E1E) : Colors.white;
-    final bottomNavSelected = isDark ? const Color(0xFF64B5F6) : const Color(0xFF455A64);
-    final bottomNavUnselected = isDark ? const Color(0xFF78909C) : Colors.grey;
+    final bottomNavSelected = primaryColor;
+    final bottomNavUnselected =
+        isDark ? const Color(0xFF90A4AE) : Colors.grey.shade500;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: appBarColor,
         statusBarIconBrightness: Brightness.light,
         systemNavigationBarColor: bottomNavBg,
-        systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+        systemNavigationBarIconBrightness:
+            isDark ? Brightness.light : Brightness.dark,
       ),
       child: Scaffold(
         backgroundColor: appBarColor,
         extendBodyBehindAppBar: false,
-        
+
         appBar: AppBar(
-          title: const Text('Corner Garage'),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.car_repair,
+                  color: Colors.white,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Corner Garage',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    'Layanan profesional',
+                    style: TextStyle(color: Colors.white70, fontSize: 12),
+                  ),
+                ],
+              ),
+            ],
+          ),
           backgroundColor: appBarColor,
           elevation: 0,
           systemOverlayStyle: SystemUiOverlayStyle(
@@ -122,49 +205,69 @@ class _RepairServicePageState extends State<RepairServicePage>
           actions: [
             Container(
               margin: const EdgeInsets.only(right: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: isDark
-                      ? [const Color(0xFFFF6F00), const Color(0xFFFF8F00)]
-                      : [Colors.orange.shade600, Colors.orange.shade400],
-                ),
+                color: Colors.white.withOpacity(0.15),
                 borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.orange.withOpacity(0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
               ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.cloud, size: 16, color: Colors.white),
-                  SizedBox(width: 6),
-                  Text(
-                    'SUPABASE',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
+              child: GetX<NotificationController>(
+                init: Get.find<NotificationController>(),
+                builder: (controller) => Stack(
+                  children: [
+                    IconButton(
+                      icon: Icon(
+                        Icons.notifications_outlined,
+                        color: Colors.white,
+                        size: 22,
+                      ),
+                      onPressed: () => Get.toNamed('/notifications'),
+                      tooltip: 'Notifikasi',
                     ),
-                  ),
-                ],
+                    if (controller.hasUnreadNotifications)
+                      Positioned(
+                        right: 8,
+                        top: 8,
+                        child: Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            color: Colors.red,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          constraints: const BoxConstraints(
+                            minWidth: 16,
+                            minHeight: 16,
+                          ),
+                          child: Text(
+                            controller.unreadCount > 99
+                                ? '99+'
+                                : '${controller.unreadCount}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
-            IconButton(
-              icon: const Icon(Icons.settings),
-              onPressed: () => Get.toNamed('/settings'),
-            ),
-            IconButton(
-              icon: const Icon(Icons.logout),
-              onPressed: () => authController.signOut(),
+            Container(
+              margin: const EdgeInsets.only(right: 16),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: IconButton(
+                icon: Icon(Icons.person_outline, color: Colors.white, size: 22),
+                onPressed: () => Get.toNamed('/profile'),
+                tooltip: 'Profil',
+              ),
             ),
           ],
         ),
-        
+
         body: Container(
           width: double.infinity,
           height: double.infinity,
@@ -176,7 +279,7 @@ class _RepairServicePageState extends State<RepairServicePage>
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
-                // ✅ HEADER SECTION - ADAPTIVE
+                // ✅ MODERN HEADER SECTION - KLIKNCLEAN STYLE
                 SliverToBoxAdapter(
                   child: Container(
                     width: double.infinity,
@@ -188,86 +291,177 @@ class _RepairServicePageState extends State<RepairServicePage>
                       ),
                     ),
                     padding: EdgeInsets.fromLTRB(
-                      isLandscape ? mediaQuery.padding.left + 16 : 20,
-                      isLandscape ? 12 : 20,
-                      isLandscape ? mediaQuery.padding.right + 16 : 20,
-                      isLandscape ? 12 : 20,
+                      isLandscape ? mediaQuery.padding.left + 20 : 24,
+                      isLandscape ? 16 : 24,
+                      isLandscape ? mediaQuery.padding.right + 20 : 24,
+                      isLandscape ? 16 : 32,
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // User Welcome Section
                         Obx(() {
                           final user = authController.currentUser.value;
-                          return Row(
-                            children: [
-                              // ✅ AVATAR - ADAPTIVE
-                              CircleAvatar(
-                                radius: isLandscape ? 20 : 24,
-                                backgroundColor: isDark 
-                                    ? const Color(0xFF455A64)
-                                    : Colors.white.withOpacity(0.3),
-                                child: Text(
-                                  user?.initials ?? '??',
-                                  style: TextStyle(
+                          return Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.15),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: Colors.white.withOpacity(0.2),
+                                width: 1,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.25),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.person,
                                     color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: isLandscape ? 14 : 16,
+                                    size: isLandscape ? 20 : 24,
                                   ),
                                 ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Hai, ${user?.username ?? 'User'}! 👋',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: isLandscape ? 16 : 18,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        'Apa yang mau kita perbaiki hari ini?',
+                                        style: TextStyle(
+                                          color: Colors.white70,
+                                          fontSize: isLandscape ? 12 : 14,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: successColor.withOpacity(0.2),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.check_circle,
+                                    color: Colors.white,
+                                    size: isLandscape ? 16 : 20,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }),
+
+                        SizedBox(height: isLandscape ? 20 : 28),
+
+                        // Search Bar (Style KliknClean)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.search_outlined,
+                                color: Colors.grey.shade500,
+                                size: 24,
                               ),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Selamat Datang! 👋',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: isLandscape ? 14 : 16,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    Text(
-                                      user?.username ?? 'Guest',
-                                      style: TextStyle(
-                                        color: Colors.white70,
-                                        fontSize: isLandscape ? 12 : 14,
-                                      ),
-                                    ),
-                                  ],
+                                child: Text(
+                                  'Cari layanan kendaraan...',
+                                  style: TextStyle(
+                                    color: Colors.grey.shade500,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: primaryColor.withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Icon(
+                                  Icons.tune,
+                                  color: primaryColor,
+                                  size: 18,
                                 ),
                               ),
                             ],
-                          );
-                        }),
-                        SizedBox(height: isLandscape ? 12 : 20),
-                        Text(
-                          '🚗 Layanan Kami',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: isLandscape ? 16 : 22,
-                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                        SizedBox(height: isLandscape ? 4 : 8),
+
+                        SizedBox(height: isLandscape ? 20 : 24),
+
+                        // Service Categories
                         Row(
                           children: [
-                            Icon(
-                              Icons.info_outline,
-                              size: isLandscape ? 12 : 14,
-                              color: isDark 
-                                  ? const Color(0xFFFFB74D)
-                                  : Colors.orange.shade300,
-                            ),
-                            const SizedBox(width: 6),
                             Expanded(
                               child: Text(
-                                'Pilih layanan yang Anda butuhkan',
+                                'Layanan Populer',
                                 style: TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: isLandscape ? 10 : 13,
+                                  color: Colors.white,
+                                  fontSize: isLandscape ? 18 : 22,
+                                  fontWeight: FontWeight.bold,
                                 ),
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Lihat Semua',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Icon(
+                                    Icons.arrow_forward_ios,
+                                    color: Colors.white,
+                                    size: 12,
+                                  ),
+                                ],
                               ),
                             ),
                           ],
@@ -277,106 +471,108 @@ class _RepairServicePageState extends State<RepairServicePage>
                   ),
                 ),
 
-                // ✅ STATS CARD - ADAPTIVE
+                // ✅ MODERN PROMOTION BANNER - KLIKNCLEAN STYLE
                 SliverToBoxAdapter(
-                  child: Obx(() {
-                    final serviceCount = serviceController.services.length;
-                    
-                    return Container(
-                      margin: EdgeInsets.all(isLandscape ? 12 : 16),
-                      padding: EdgeInsets.all(isLandscape ? 12 : 16),
+                  child: Container(
+                    margin: EdgeInsets.fromLTRB(
+                      isLandscape ? 12 : 20,
+                      8,
+                      isLandscape ? 12 : 20,
+                      16,
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: isDark
-                              ? [const Color(0xFFFF6F00), const Color(0xFFFF8F00)]
-                              : [Colors.orange.shade50, Colors.orange.shade100],
+                          colors: [accentColor, accentColor.withOpacity(0.8)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
                         ),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border(
-                          bottom: BorderSide(
-                            color: isDark 
-                                ? const Color(0xFFFFB74D)
-                                : Colors.orange.shade200,
-                            width: 2,
-                          ),
-                        ),
                         boxShadow: [
                           BoxShadow(
-                            color: isDark 
-                                ? Colors.orange.withOpacity(0.3)
-                                : Colors.orange.withOpacity(0.2),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
+                            color: accentColor.withOpacity(0.3),
+                            blurRadius: 12,
+                            offset: const Offset(0, 6),
                           ),
                         ],
                       ),
                       child: Row(
                         children: [
-                          Container(
-                            padding: EdgeInsets.all(isLandscape ? 8 : 12),
-                            decoration: BoxDecoration(
-                              color: isDark 
-                                  ? Colors.white.withOpacity(0.2)
-                                  : Colors.orange.shade700,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.build_circle,
-                              color: Colors.white,
-                              size: isLandscape ? 20 : 28,
-                            ),
-                          ),
-                          SizedBox(width: isLandscape ? 12 : 16),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  'Total Layanan Tersedia',
-                                  style: TextStyle(
-                                    color: isDark 
-                                        ? Colors.white
-                                        : Colors.orange.shade900,
-                                    fontSize: isLandscape ? 11 : 13,
-                                    fontWeight: FontWeight.w600,
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.25),
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: const Text(
+                                    'PROMO SPESIAL',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                 ),
-                                SizedBox(height: isLandscape ? 2 : 4),
-                                Text(
-                                  '$serviceCount Layanan',
+                                const SizedBox(height: 12),
+                                const Text(
+                                  'Diskon 20%',
                                   style: TextStyle(
-                                    color: isDark 
-                                        ? Colors.white
-                                        : Colors.orange.shade700,
-                                    fontSize: isLandscape ? 16 : 22,
+                                    color: Colors.white,
+                                    fontSize: 24,
                                     fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const Text(
+                                  'Untuk semua layanan',
+                                  style: TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                const Text(
+                                  'Berlaku sampai 31 Desember',
+                                  style: TextStyle(
+                                    color: Colors.white60,
+                                    fontSize: 12,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          Icon(
-                            Icons.arrow_forward_ios,
-                            color: isDark 
-                                ? Colors.white70
-                                : Colors.orange.shade700,
-                            size: isLandscape ? 16 : 20,
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.2),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.local_offer,
+                              color: Colors.white,
+                              size: 32,
+                            ),
                           ),
                         ],
                       ),
-                    );
-                  }),
+                    ),
+                  ),
                 ),
 
                 // ✅ SERVICE GRID - ADAPTIVE
                 Obx(() {
                   final services = serviceController.services;
-                  
+
                   if (serviceController.isLoading.value) {
                     return const SliverFillRemaining(
-                      child: Center(
-                        child: CircularProgressIndicator(),
-                      ),
+                      child: Center(child: CircularProgressIndicator()),
                     );
                   }
 
@@ -416,136 +612,180 @@ class _RepairServicePageState extends State<RepairServicePage>
 
                   return SliverPadding(
                     padding: EdgeInsets.fromLTRB(
-                      isLandscape ? 12 : 16,
-                      isLandscape ? 6 : 8,
-                      isLandscape ? 12 : 16,
-                      isLandscape ? 60 : 80,
+                      isLandscape ? 12 : 20,
+                      8,
+                      isLandscape ? 12 : 20,
+                      isLandscape ? 60 : 100,
                     ),
                     sliver: SliverGrid(
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: isLandscape ? 4 : 2,
-                        childAspectRatio: isLandscape ? 0.9 : 0.85,
-                        crossAxisSpacing: _itemSpacing,
-                        mainAxisSpacing: _itemSpacing,
+                        childAspectRatio: isLandscape ? 0.95 : 1.1,
+                        crossAxisSpacing: 16,
+                        mainAxisSpacing: 16,
                       ),
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final service = services[index];
-                          final isSelected = selectedIndex == index;
+                      delegate: SliverChildBuilderDelegate((context, index) {
+                        final service = services[index];
+                        final isSelected = selectedIndex == index;
 
-                          return GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                selectedIndex = isSelected ? null : index;
-                              });
-                              
-                              if (!isSelected) {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => ServiceDetailPage(service: service),
-                                  ),
-                                );
-                              }
-                            },
-                            child: AnimatedBuilder(
-                              animation: _isPulsing && isSelected
-                                  ? _pulseAnimation
-                                  : const AlwaysStoppedAnimation(1.0),
-                              builder: (context, child) {
-                                return Transform.scale(
-                                  scale: _isPulsing && isSelected
-                                      ? _pulseAnimation.value
-                                      : 1.0,
-                                  child: child,
-                                );
-                              },
-                              child: AnimatedBuilder(
-                                animation: _isRotating && isSelected
-                                    ? _rotateAnimation
-                                    : const AlwaysStoppedAnimation(0.0),
-                                builder: (context, child) {
-                                  return Transform.rotate(
-                                    angle: _isRotating && isSelected
-                                        ? _rotateAnimation.value * 2 * 3.14159
-                                        : 0.0,
-                                    child: child,
-                                  );
-                                },
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 300),
-                                  curve: Curves.easeInOut,
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                      colors: [
-                                        service.getColor(),
-                                        service.getColor().withOpacity(0.7),
-                                      ],
-                                    ),
-                                    borderRadius: BorderRadius.circular(isLandscape ? 12 : 20),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: isSelected
-                                            ? service.getColor().withOpacity(0.5)
-                                            : service.getColor().withOpacity(0.3),
-                                        blurRadius: isSelected ? 20 : 10,
-                                        offset: Offset(0, isSelected ? 8 : 4),
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              selectedIndex = isSelected ? null : index;
+                            });
+
+                            if (!isSelected) {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) =>
+                                          ServiceDetailPage(service: service),
+                                ),
+                              );
+                            }
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeOutBack,
+                            decoration: BoxDecoration(
+                              color:
+                                  isDark
+                                      ? const Color(0xFF1E1E1E)
+                                      : Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color:
+                                      isSelected
+                                          ? primaryColor.withOpacity(0.3)
+                                          : (isDark
+                                              ? Colors.black26
+                                              : Colors.black.withOpacity(0.08)),
+                                  blurRadius: isSelected ? 20 : 12,
+                                  offset: Offset(0, isSelected ? 8 : 4),
+                                ),
+                              ],
+                              border: Border.all(
+                                color:
+                                    isSelected
+                                        ? primaryColor.withOpacity(0.5)
+                                        : (isDark
+                                            ? const Color(0xFF2A2A2A)
+                                            : Colors.grey.shade200),
+                                width: isSelected ? 2 : 1,
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Service Image/Icon Section
+                                Expanded(
+                                  flex: 3,
+                                  child: Container(
+                                    width: double.infinity,
+                                    margin: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: service.getColor().withOpacity(
+                                        0.1,
                                       ),
-                                    ],
-                                    border: Border.all(
-                                      color: isSelected
-                                          ? Colors.white
-                                          : Colors.transparent,
-                                      width: isSelected ? 3 : 0,
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
-                                  ),
-                                  child: Padding(
-                                    padding: EdgeInsets.all(isLandscape ? 8 : 16),
-                                    child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                    child: Stack(
                                       children: [
-                                        Container(
-                                          padding: EdgeInsets.all(isLandscape ? 8 : 16),
-                                          decoration: BoxDecoration(
-                                            color: Colors.white.withOpacity(0.3),
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: Icon(
-                                            service.getIcon(),
-                                            size: isLandscape ? 24 : 40,
-                                            color: Colors.white,
-                                          ),
+                                        Center(
+                                          child:
+                                              service.imageUrl != null &&
+                                                      service
+                                                          .imageUrl!
+                                                          .isNotEmpty
+                                                  ? ClipRRect(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          8,
+                                                        ),
+                                                    child: Image.network(
+                                                      service.imageUrl!,
+                                                      width: double.infinity,
+                                                      height: double.infinity,
+                                                      fit: BoxFit.cover,
+                                                      errorBuilder: (
+                                                        context,
+                                                        error,
+                                                        stackTrace,
+                                                      ) {
+                                                        return Icon(
+                                                          service.getIcon(),
+                                                          size:
+                                                              isLandscape
+                                                                  ? 24
+                                                                  : 36,
+                                                          color:
+                                                              service
+                                                                  .getColor(),
+                                                        );
+                                                      },
+                                                      loadingBuilder: (
+                                                        context,
+                                                        child,
+                                                        loadingProgress,
+                                                      ) {
+                                                        if (loadingProgress ==
+                                                            null)
+                                                          return child;
+                                                        return Center(
+                                                          child: SizedBox(
+                                                            width:
+                                                                isLandscape
+                                                                    ? 20
+                                                                    : 24,
+                                                            height:
+                                                                isLandscape
+                                                                    ? 20
+                                                                    : 24,
+                                                            child: CircularProgressIndicator(
+                                                              strokeWidth: 2,
+                                                              valueColor:
+                                                                  AlwaysStoppedAnimation<
+                                                                    Color
+                                                                  >(
+                                                                    service
+                                                                        .getColor(),
+                                                                  ),
+                                                            ),
+                                                          ),
+                                                        );
+                                                      },
+                                                    ),
+                                                  )
+                                                  : Icon(
+                                                    service.getIcon(),
+                                                    size: isLandscape ? 32 : 48,
+                                                    color: service.getColor(),
+                                                  ),
                                         ),
-                                        SizedBox(height: isLandscape ? 6 : 12),
-                                        Text(
-                                          service.name,
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontSize: isLandscape ? 11 : 15,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        SizedBox(height: isLandscape ? 4 : 8),
-                                        Container(
-                                          padding: EdgeInsets.symmetric(
-                                            horizontal: isLandscape ? 6 : 10,
-                                            vertical: isLandscape ? 3 : 6,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: Colors.white.withOpacity(0.3),
-                                            borderRadius: BorderRadius.circular(12),
-                                          ),
-                                          child: Text(
-                                            service.price,
-                                            style: TextStyle(
+                                        // Favorite Badge
+                                        Positioned(
+                                          top: 4,
+                                          right: 4,
+                                          child: Container(
+                                            padding: const EdgeInsets.all(4),
+                                            decoration: BoxDecoration(
                                               color: Colors.white,
-                                              fontSize: isLandscape ? 9 : 12,
-                                              fontWeight: FontWeight.w600,
+                                              shape: BoxShape.circle,
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.black
+                                                      .withOpacity(0.1),
+                                                  blurRadius: 4,
+                                                  offset: const Offset(0, 2),
+                                                ),
+                                              ],
+                                            ),
+                                            child: Icon(
+                                              Icons.favorite_border,
+                                              color: Colors.grey.shade400,
+                                              size: 14,
                                             ),
                                           ),
                                         ),
@@ -553,12 +793,107 @@ class _RepairServicePageState extends State<RepairServicePage>
                                     ),
                                   ),
                                 ),
-                              ),
+
+                                // Service Info Section
+                                Expanded(
+                                  flex: 2,
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      12,
+                                      4,
+                                      12,
+                                      8,
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              service.name,
+                                              style: TextStyle(
+                                                color:
+                                                    isDark
+                                                        ? Colors.white
+                                                        : Colors.grey.shade800,
+                                                fontSize: isLandscape ? 12 : 14,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              service.description ?? '',
+                                              style: TextStyle(
+                                                color:
+                                                    isDark
+                                                        ? Colors.grey.shade400
+                                                        : Colors.grey.shade600,
+                                                fontSize: isLandscape ? 9 : 11,
+                                              ),
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ],
+                                        ),
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 8,
+                                                    vertical: 4,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                color: primaryColor.withOpacity(
+                                                  0.1,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                              ),
+                                              child: Text(
+                                                service.price,
+                                                style: TextStyle(
+                                                  color: primaryColor,
+                                                  fontSize:
+                                                      isLandscape ? 10 : 12,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ),
+                                            Container(
+                                              padding: const EdgeInsets.all(4),
+                                              decoration: BoxDecoration(
+                                                color: successColor.withOpacity(
+                                                  0.1,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                              ),
+                                              child: Icon(
+                                                Icons.arrow_forward_ios,
+                                                color: successColor,
+                                                size: 10,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          );
-                        },
-                        childCount: serviceController.services.length,
-                      ),
+                          ),
+                        );
+                      }, childCount: serviceController.services.length),
                     ),
                   );
                 }),
@@ -566,101 +901,96 @@ class _RepairServicePageState extends State<RepairServicePage>
             ),
           ),
         ),
-        
-        // ✅ BOTTOM NAV - ADAPTIVE
-        bottomNavigationBar: BottomNavigationBar(
-          currentIndex: 0,
-          selectedItemColor: bottomNavSelected,
-          unselectedItemColor: bottomNavUnselected,
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: bottomNavBg,
-          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
-          elevation: 8,
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home),
-              label: 'Home',
+
+        // ✅ MODERN BOTTOM NAVIGATION - KLIKNCLEAN STYLE
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: bottomNavBg,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 10,
+                offset: const Offset(0, -2),
+              ),
+            ],
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  // Home Button
+                  _buildBottomNavItem(
+                    icon: Icons.home_outlined,
+                    activeIcon: Icons.home,
+                    label: 'Home',
+                    isActive: true,
+                    color: bottomNavSelected,
+                    unselectedColor: bottomNavUnselected,
+                    onTap: () {},
+                  ),
+                  // Orders Button
+                  _buildBottomNavItem(
+                    icon: Icons.shopping_cart_outlined,
+                    activeIcon: Icons.shopping_cart,
+                    label: 'Pesanan',
+                    isActive: false,
+                    color: bottomNavSelected,
+                    unselectedColor: bottomNavUnselected,
+                    onTap: () => Get.offAllNamed('/orders'),
+                  ),
+                  // Map Button
+                  Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [primaryColor, secondaryColor],
+                      ),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: primaryColor.withOpacity(0.3),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: FloatingActionButton(
+                      heroTag: 'map',
+                      backgroundColor: Colors.transparent,
+                      elevation: 0,
+                      onPressed: () => Get.toNamed('/map'),
+                      child: const Icon(
+                        Icons.map_outlined,
+                        color: Colors.white,
+                        size: 28,
+                      ),
+                    ),
+                  ),
+                  // Profile Button
+                  _buildBottomNavItem(
+                    icon: Icons.person_outline,
+                    activeIcon: Icons.person,
+                    label: 'Profil',
+                    isActive: false,
+                    color: bottomNavSelected,
+                    unselectedColor: bottomNavUnselected,
+                    onTap: () => Get.toNamed('/profile'),
+                  ),
+                  // Settings Button
+                  _buildBottomNavItem(
+                    icon: Icons.settings_outlined,
+                    activeIcon: Icons.settings,
+                    label: 'Pengaturan',
+                    isActive: false,
+                    color: bottomNavSelected,
+                    unselectedColor: bottomNavUnselected,
+                    onTap: () => Get.offAllNamed('/settings'),
+                  ),
+                ],
+              ),
             ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.edit),
-              label: 'CRUD',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.note),
-              label: 'Notes',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.check_box),
-              label: 'Todos',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.location_on),
-              label: 'Map',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.settings),
-              label: 'Settings',
-            ),
-          ],
-          onTap: (index) {
-            switch (index) {
-              case 0:
-                // Already on Home
-                break;
-              case 1:
-                Get.offAllNamed('/crud-test');
-                break;
-              case 2:
-                Get.offAllNamed('/notes');
-                break;
-              case 3:
-                Get.offAllNamed('/todos');
-                break;
-              case 4:
-                Get.offAllNamed('/map');
-                break;
-              case 5:
-                Get.offAllNamed('/settings');
-                break;
-            }
-          },
-        ),
-        
-        // ✅ FAB - ADAPTIVE
-        floatingActionButton: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            FloatingActionButton(
-              heroTag: 'map',
-              mini: true,
-              backgroundColor: isDark ? const Color(0xFF4CAF50) : Colors.green,
-              onPressed: () => Get.toNamed('/map'),
-              tooltip: 'Open GPS Map',
-              child: const Icon(Icons.map),
-            ),
-            const SizedBox(height: 10),
-            FloatingActionButton(
-              heroTag: 'pulse',
-              mini: true,
-              backgroundColor: _isPulsing
-                  ? Colors.red
-                  : (isDark ? const Color(0xFF1976D2) : Colors.blue),
-              onPressed: _togglePulse,
-              tooltip: 'Toggle Pulse',
-              child: Icon(_isPulsing ? Icons.pause : Icons.play_arrow),
-            ),
-            const SizedBox(height: 10),
-            FloatingActionButton(
-              heroTag: 'rotate',
-              mini: true,
-              backgroundColor: _isRotating
-                  ? Colors.red
-                  : (isDark ? const Color(0xFFFF6F00) : Colors.orange),
-              onPressed: _toggleRotate,
-              tooltip: 'Toggle Rotate',
-              child: Icon(_isRotating ? Icons.stop : Icons.rotate_right),
-            ),
-          ],
+          ),
         ),
       ),
     );
