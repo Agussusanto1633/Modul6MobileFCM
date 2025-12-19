@@ -54,7 +54,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   try {
     final controller = Get.put(NotificationController(), permanent: true);
 
-    await controller.saveNotification(
+  (
       id: const Uuid().v4(),
       title: message.notification?.title ?? 'No Title',
       body: message.notification?.body ?? '',
