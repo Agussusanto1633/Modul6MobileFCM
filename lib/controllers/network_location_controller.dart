@@ -85,7 +85,7 @@ class NetworkLocationController extends GetxController {
       _mapController?.dispose();
     } catch (e) {
       if (kDebugMode) {
-        print('Error disposing map controller: $e');
+        ('Error disposing map controller: $e');
       }
     } finally {
       _mapController = null;
@@ -119,8 +119,8 @@ class NetworkLocationController extends GetxController {
       _errorMessage.value = e.toString();
       _isLoading.value = false;
       if (kDebugMode) {
-        print('Network location initialization error: $e');
-        print('Stack trace: $stackTrace');
+        ('Network location initialization error: $e');
+        ('Stack trace: $stackTrace');
       }
     }
   }
@@ -147,8 +147,8 @@ class NetworkLocationController extends GetxController {
       _errorMessage.value = e.toString();
       _isLoading.value = false;
       if (kDebugMode) {
-        print('Network request permission error: $e');
-        print('Stack trace: $stackTrace');
+        ('Network request permission error: $e');
+        ('Stack trace: $stackTrace');
       }
     }
   }
@@ -199,8 +199,8 @@ class NetworkLocationController extends GetxController {
       _errorMessage.value = e.toString();
       _isLoading.value = false;
       if (kDebugMode) {
-        print('Network get current position error: $e');
-        print('Stack trace: $stackTrace');
+        ('Network get current position error: $e');
+        ('Stack trace: $stackTrace');
       }
     }
   }
@@ -215,7 +215,7 @@ class NetworkLocationController extends GetxController {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Network get last known position error: $e');
+        ('Network get last known position error: $e');
       }
     }
   }
@@ -252,7 +252,7 @@ class NetworkLocationController extends GetxController {
         onError: (error) {
           _errorMessage.value = error.toString();
           if (kDebugMode) {
-            print('Network position stream error: $error');
+            ('Network position stream error: $error');
           }
         },
       );
@@ -260,8 +260,8 @@ class NetworkLocationController extends GetxController {
       _errorMessage.value = e.toString();
       _isTracking.value = false;
       if (kDebugMode) {
-        print('Network start tracking error: $e');
-        print('Stack trace: $stackTrace');
+        ('Network start tracking error: $e');
+        ('Stack trace: $stackTrace');
       }
     }
   }
@@ -286,7 +286,7 @@ class NetworkLocationController extends GetxController {
       _mapController?.move(newCenter, _mapZoom.value);
     } catch (e) {
       if (kDebugMode) {
-        print('Map controller not ready yet: $e');
+        ('Map controller not ready yet: $e');
       }
     }
   }
@@ -312,7 +312,7 @@ class NetworkLocationController extends GetxController {
         );
       } catch (e) {
         if (kDebugMode) {
-          print('Map controller not ready for zoom: $e');
+          ('Map controller not ready for zoom: $e');
         }
       }
     }
@@ -339,7 +339,7 @@ class NetworkLocationController extends GetxController {
         _mapCenter.value = center;
       } catch (e) {
         if (kDebugMode) {
-          print('Map controller not ready for move: $e');
+          ('Map controller not ready for move: $e');
         }
       }
     }

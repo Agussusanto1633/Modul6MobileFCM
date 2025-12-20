@@ -235,6 +235,9 @@ class NotificationController extends GetxController {
               Get.toNamed('/promo', arguments: args);
             }
             break;
+          case 'todos':
+            Get.toNamed('/todos');
+            break;
           default:
             Get.toNamed('/notifications');
         }

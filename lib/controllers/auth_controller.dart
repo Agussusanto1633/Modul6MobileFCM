@@ -1,3 +1,6 @@
+
+
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -6,6 +9,11 @@ import '../services/supabase_service.dart';
 import '../models/user_model.dart';
 
 // ============================================
+
+
+
+
+
 // AUTHENTICATION CONTROLLER - WITH SUPABASE
 // ============================================
 class AuthController extends GetxController {
@@ -28,24 +36,18 @@ class AuthController extends GetxController {
   // INITIALIZE AUTHENTICATION
   // ========================================
   Future<void> _initializeAuth() async {
-    print('\n🔐 Initializing Authentication...');
-    
     // Listen to Supabase auth state changes
     _supabaseService.authStateChanges.listen((AuthState state) {
       final user = state.session?.user;
       if (user != null) {
-        print('✅ Supabase user detected: ${user.email}');
         _onUserLoggedIn(user);
       } else {
-        print('❌ No Supabase user');
         _onUserLoggedOut();
       }
     });
 
     // Check local storage for remember me
     loadRememberMe();
-    
-    print('✅ Authentication initialized\n');
   }
 
   // ========================================
@@ -70,10 +72,9 @@ class AuthController extends GetxController {
         await LocalStorageService.setEmail(userData.email);
         await LocalStorageService.setUserId(userData.id);
         
-        print('✅ User data loaded: ${userData.username}');
-      }
+    }
     } catch (e) {
-      print('❌ Error loading user data: $e');
+      // Silently handle error
     }
   }
 
@@ -412,10 +413,49 @@ class AuthController extends GetxController {
     LocalStorageService.printAllKeys();
   }
 
+  // ========================================
+  // LOGOUT
+  // ========================================
+  Future<void> logout() async {
+    try {
+      print('🚪 Logging out user...');
+
+      // Sign out from Supabase
+      await _supabaseService.signOut();
+
+      // Clear local storage
+      await LocalStorageService.clearAll();
+
+      // Update reactive variables
+      isLoggedIn.value = false;
+      currentUser.value = null;
+      rememberMe.value = false;
+
+      Get.snackbar(
+        '✅ Logged Out',
+        'You have been logged out successfully',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+      );
+
+      print('✅ User logged out successfully');
+    } catch (e) {
+      print('❌ Logout error: $e');
+      Get.snackbar(
+        '❌ Error',
+        'Failed to logout: $e',
+        snackPosition: SnackPosition.TOP,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    }
+  }
+
   Future<void> clearAllData() async {
     try {
       await LocalStorageService.clearAll();
-      
+
       isLoggedIn.value = false;
       currentUser.value = null;
       rememberMe.value = false;

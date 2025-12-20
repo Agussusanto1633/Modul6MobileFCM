@@ -412,7 +412,7 @@ class ServiceDetailPage extends StatelessWidget {
                             child: InkWell(
                               borderRadius: BorderRadius.circular(25),
                               onTap: () {
-                                // WhatsApp action
+                                Get.toNamed('/chat');
                               },
                               child: const Center(
                                 child: Row(

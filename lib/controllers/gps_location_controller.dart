@@ -85,7 +85,7 @@ class GpsLocationController extends GetxController {
       _mapController?.dispose();
     } catch (e) {
       if (kDebugMode) {
-        print('Error disposing map controller: $e');
+        ('Error disposing map controller: $e');
       }
     } finally {
       _mapController = null;
@@ -126,8 +126,8 @@ class GpsLocationController extends GetxController {
       _errorMessage.value = e.toString();
       _isLoading.value = false;
       if (kDebugMode) {
-        print('GPS location initialization error: $e');
-        print('Stack trace: $stackTrace');
+        ('GPS location initialization error: $e');
+        ('Stack trace: $stackTrace');
       }
     }
   }
@@ -162,8 +162,8 @@ class GpsLocationController extends GetxController {
       _errorMessage.value = e.toString();
       _isLoading.value = false;
       if (kDebugMode) {
-        print('GPS request permission error: $e');
-        print('Stack trace: $stackTrace');
+        ('GPS request permission error: $e');
+        ('Stack trace: $stackTrace');
       }
     }
   }
@@ -222,8 +222,8 @@ class GpsLocationController extends GetxController {
       _errorMessage.value = e.toString();
       _isLoading.value = false;
       if (kDebugMode) {
-        print('GPS get current position error: $e');
-        print('Stack trace: $stackTrace');
+        ('GPS get current position error: $e');
+        ('Stack trace: $stackTrace');
       }
     }
   }
@@ -238,7 +238,7 @@ class GpsLocationController extends GetxController {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('GPS get last known position error: $e');
+        ('GPS get last known position error: $e');
       }
     }
   }
@@ -283,7 +283,7 @@ class GpsLocationController extends GetxController {
         onError: (error) {
           _errorMessage.value = error.toString();
           if (kDebugMode) {
-            print('GPS position stream error: $error');
+            ('GPS position stream error: $error');
           }
         },
       );
@@ -291,8 +291,8 @@ class GpsLocationController extends GetxController {
       _errorMessage.value = e.toString();
       _isTracking.value = false;
       if (kDebugMode) {
-        print('GPS start tracking error: $e');
-        print('Stack trace: $stackTrace');
+        ('GPS start tracking error: $e');
+        ('Stack trace: $stackTrace');
       }
     }
   }
@@ -317,7 +317,7 @@ class GpsLocationController extends GetxController {
       _mapController?.move(newCenter, _mapZoom.value);
     } catch (e) {
       if (kDebugMode) {
-        print('Map controller not ready yet: $e');
+        ('Map controller not ready yet: $e');
       }
     }
   }
@@ -343,7 +343,7 @@ class GpsLocationController extends GetxController {
         );
       } catch (e) {
         if (kDebugMode) {
-          print('Map controller not ready for zoom: $e');
+          ('Map controller not ready for zoom: $e');
         }
       }
     }
@@ -370,7 +370,7 @@ class GpsLocationController extends GetxController {
         _mapCenter.value = center;
       } catch (e) {
         if (kDebugMode) {
-          print('Map controller not ready for move: $e');
+          ('Map controller not ready for move: $e');
         }
       }
     }

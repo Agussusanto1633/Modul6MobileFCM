@@ -7,27 +7,42 @@ import 'package:uuid/uuid.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
-import '../models/notification_model.dart';
 import '../controllers/notification_controller.dart';
 
-// Top-level function for background message handling
+String _getNotificationType(Map<String, dynamic> data) {
+  if (data['type'] != null) return data['type'] as String;
+  if (data['screen'] != null) {
+    switch (data['screen']) {
+      case 'order_detail':
+      case 'orders':
+        return 'order';
+
+      case 'promo_detail':
+        return 'promo';
+      case 'todos':
+        return 'todo';
+      default:
+        return 'general';
+    }
+  }
+  return 'general';
+}
+
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   print('🔔 Pesan diterima di background: ${message.notification?.title}');
 
-  // Initialize local notifications for background
   final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
       FlutterLocalNotificationsPlugin();
 
-  // Initialize untuk background
   const AndroidInitializationSettings initializationSettingsAndroid =
       AndroidInitializationSettings('@mipmap/ic_launcher');
-  const InitializationSettings initializationSettings =
-      InitializationSettings(android: initializationSettingsAndroid);
+  const InitializationSettings initializationSettings = InitializationSettings(
+    android: initializationSettingsAndroid,
+  );
 
   await flutterLocalNotificationsPlugin.initialize(initializationSettings);
 
-  // Show notification dengan custom sound
   const AndroidNotificationDetails androidPlatformChannelSpecifics =
       AndroidNotificationDetails(
         'channel_notification',
@@ -39,8 +54,9 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
         sound: RawResourceAndroidNotificationSound('md'),
       );
 
-  const NotificationDetails platformChannelSpecifics =
-      NotificationDetails(android: androidPlatformChannelSpecifics);
+  const NotificationDetails platformChannelSpecifics = NotificationDetails(
+    android: androidPlatformChannelSpecifics,
+  );
 
   await flutterLocalNotificationsPlugin.show(
     message.notification?.hashCode ?? DateTime.now().millisecond,
@@ -50,18 +66,16 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     payload: jsonEncode(message.toMap()),
   );
 
-  // Save notification to local storage for history
   try {
     final controller = Get.put(NotificationController(), permanent: true);
-
-  (
+    controller.saveNotification(
       id: const Uuid().v4(),
       title: message.notification?.title ?? 'No Title',
       body: message.notification?.body ?? '',
       data: message.data,
       timestamp: DateTime.now(),
       isRead: false,
-      type: NotificationHandler._getNotificationType(message.data),
+      type: _getNotificationType(message.data),
     );
     print('✅ Notifikasi berhasil disimpan ke riwayat');
   } catch (e) {
@@ -75,9 +89,9 @@ class NotificationHandler {
   NotificationHandler._internal();
 
   final FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
-  final FlutterLocalNotificationsPlugin _localNotification = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _localNotification =
+      FlutterLocalNotificationsPlugin();
 
-  // Android Notification Channel
   final _androidChannel = const AndroidNotificationChannel(
     'channel_notification',
     'High Importance Notification',
@@ -90,55 +104,55 @@ class NotificationHandler {
   Future<void> initPushNotification() async {
     print('🚀 Initializing Firebase Push Notifications...');
 
-    // Initialize NotificationController
     Get.put(NotificationController(), permanent: true);
 
-    // Create notification channel dengan custom sound
-    final platform = _localNotification.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    final platform =
+        _localNotification
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
     await platform?.createNotificationChannel(_androidChannel);
 
     try {
-      // Request permission for iOS
-      NotificationSettings settings = await _firebaseMessaging.requestPermission(
-        alert: true,
-        announcement: false,
-        badge: true,
-        carPlay: false,
-        criticalAlert: false,
-        provisional: false,
-        sound: true,
-      );
+      NotificationSettings settings = await _firebaseMessaging
+          .requestPermission(
+            alert: true,
+            announcement: false,
+            badge: true,
+            carPlay: false,
+            criticalAlert: false,
+            provisional: false,
+            sound: true,
+          );
 
       print('📋 Izin notifikasi: ${settings.authorizationStatus}');
 
-      // Get FCM Token
       final token = await _firebaseMessaging.getToken();
       if (token != null) {
         print('🔑 FCM Token: $token');
-        // TODO: Send this token to your backend
       }
 
-      // Check for initial message (app opened from notification when terminated)
       final initialMessage = await _firebaseMessaging.getInitialMessage();
       if (initialMessage != null) {
         print('🎯 App dibuka dari notifikasi (terminated state)');
         _handleNotificationOpened(initialMessage);
       }
 
-      // Handle messages when app is in background but opened
       FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
         print('🎯 App dibuka dari notifikasi (background state)');
         _handleNotificationOpened(message);
       });
 
-      // Handle messages when app is in foreground
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-        print('🔔 Pesan diterima di foreground: ${message.notification?.title}');
+        print(
+          '🔔 Pesan diterima di foreground: ${message.notification?.title}',
+        );
         _handleForegroundMessage(message);
       });
 
-      // Register background message handler
-      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+      FirebaseMessaging.onBackgroundMessage(
+        _firebaseMessagingBackgroundHandler,
+      );
 
       print('✅ Firebase Push Notifications initialized successfully');
     } catch (e) {
@@ -155,7 +169,6 @@ class NotificationHandler {
     print('   Body: ${notification.body}');
     print('   Data: ${message.data}');
 
-    // Save to notification history
     final controller = Get.find<NotificationController>();
     controller.saveNotification(
       id: const Uuid().v4(),
@@ -164,10 +177,9 @@ class NotificationHandler {
       data: message.data,
       timestamp: DateTime.now(),
       isRead: false,
-      type: NotificationHandler._getNotificationType(message.data),
+      type: _getNotificationType(message.data),
     );
 
-    // Show LOCAL notification with custom sound for Firebase push messages
     _localNotification.show(
       notification.hashCode,
       notification.title,
@@ -178,7 +190,6 @@ class NotificationHandler {
           _androidChannel.name,
           channelDescription: _androidChannel.description,
           icon: '@mipmap/ic_launcher',
-          // Gunakan custom sound untuk Firebase push notification
           sound: RawResourceAndroidNotificationSound('md'),
           playSound: true,
           importance: Importance.max,
@@ -188,15 +199,17 @@ class NotificationHandler {
       payload: jsonEncode(message.toMap()),
     );
 
-    // Juga tampilkan snackbar
     Get.snackbar(
       notification.title ?? 'Notifikasi Baru',
       notification.body ?? '',
-      backgroundColor: NotificationHandler._getNotificationColor(message.data['type']),
+      backgroundColor: _getNotificationColor(message.data['type']),
       colorText: Colors.white,
       duration: const Duration(seconds: 2),
       snackPosition: SnackPosition.TOP,
-      icon: Icon(NotificationHandler._getNotificationIcon(message.data['type']), color: Colors.white),
+      icon: Icon(
+        _getNotificationIcon(message.data['type']),
+        color: Colors.white,
+      ),
       onTap: (snack) {
         _navigateBasedOnNotification(message.data);
       },
@@ -208,7 +221,6 @@ class NotificationHandler {
     print('   Title: ${message.notification?.title}');
     print('   Data: ${message.data}');
 
-    // Mark as read and save to history
     final controller = Get.find<NotificationController>();
     controller.saveNotification(
       id: const Uuid().v4(),
@@ -217,12 +229,9 @@ class NotificationHandler {
       data: message.data,
       timestamp: DateTime.now(),
       isRead: true,
-      type: NotificationHandler._getNotificationType(message.data),
+      type: _getNotificationType(message.data),
     );
 
-
-
-    // Navigate based on notification data
     _navigateBasedOnNotification(message.data);
   }
 
@@ -247,22 +256,16 @@ class NotificationHandler {
           break;
         case 'promo_detail':
           if (promoId != null) {
-    
-
-
-
-
-
-
-
-        print('🎉 Navigating to promo detail: $promoId');
-            // Assuming you have a promo route, adjust if needed
-            // Get.toNamed('/promo', arguments: promoId);
+            print('🎉 Navigating to promo detail: $promoId');
           }
           break;
         case 'notifications':
           print('🔔 Navigating to notifications history');
           Get.toNamed('/notifications');
+          break;
+        case 'todos':
+          print('✅ Navigating to todos list');
+          Get.toNamed('/todos');
           break;
         default:
           print('🏠 Default navigation to notifications');
@@ -277,23 +280,6 @@ class NotificationHandler {
     }
   }
 
-  // Helper methods
-  static String _getNotificationType(Map<String, dynamic> data) {
-    if (data['type'] != null) return data['type'] as String;
-    if (data['screen'] != null) {
-      switch (data['screen']) {
-        case 'order_detail':
-        case 'orders':
-          return 'order';
-        case 'promo_detail':
-          return 'promo';
-        default:
-          return 'general';
-      }
-    }
-    return 'general';
-  }
-
   static Color _getNotificationColor(String? type) {
     switch (type) {
       case 'order':
@@ -302,6 +288,8 @@ class NotificationHandler {
         return Colors.orange;
       case 'system':
         return Colors.red;
+      case 'todo':
+        return Colors.green;
       default:
         return Colors.grey;
     }
@@ -315,12 +303,13 @@ class NotificationHandler {
         return Icons.local_offer_outlined;
       case 'system':
         return Icons.settings_outlined;
+      case 'todo':
+        return Icons.check_circle_outline;
       default:
         return Icons.notifications_outlined;
     }
   }
 
-  // Method to get current FCM token
   Future<String?> getFCMToken() async {
     try {
       return await _firebaseMessaging.getToken();
@@ -330,7 +319,6 @@ class NotificationHandler {
     }
   }
 
-  // Method to subscribe to topics
   Future<void> subscribeToTopic(String topic) async {
     try {
       await _firebaseMessaging.subscribeToTopic(topic);
@@ -340,7 +328,6 @@ class NotificationHandler {
     }
   }
 
-  // Method to unsubscribe from topics
   Future<void> unsubscribeFromTopic(String topic) async {
     try {
       await _firebaseMessaging.unsubscribeFromTopic(topic);
@@ -353,17 +340,14 @@ class NotificationHandler {
   Future<void> initLocalNotification() async {
     tz.initializeTimeZones();
     try {
-      // Handle compatibility with different flutter_timezone versions
       final dynamic localTimezone = await FlutterTimezone.getLocalTimezone();
       String timeZoneName;
       if (localTimezone is String) {
         timeZoneName = localTimezone;
       } else {
-        // Assume TimezoneInfo object, try accessing 'id'
         try {
           timeZoneName = localTimezone.id;
         } catch (_) {
-          // Fallback for TimezoneInfo(Asia/Jakarta, ...) string format if no .id
           final str = localTimezone.toString();
           if (str.startsWith('TimezoneInfo(')) {
             timeZoneName = str.split(',')[0].substring(13);
@@ -378,18 +362,13 @@ class NotificationHandler {
       tz.setLocalLocation(tz.getLocation('UTC'));
     }
 
-    // iOS Settings
     const ios = DarwinInitializationSettings();
-
-    // Android Settings
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
-
     const settings = InitializationSettings(android: android, iOS: ios);
 
     await _localNotification.initialize(
       settings,
       onDidReceiveNotificationResponse: (details) {
-        // Handle local notification tap
         print('Local Notification Tapped: ${details.payload}');
       },
     );
@@ -409,21 +388,19 @@ class NotificationHandler {
     );
 
     const iOSPlatformChannelSpecifics = DarwinNotificationDetails();
-
     const platformChannelSpecifics = NotificationDetails(
       android: androidPlatformChannelSpecifics,
       iOS: iOSPlatformChannelSpecifics,
     );
 
     await _localNotification.show(
-      DateTime.now().millisecond, // Unique ID for each notification
+      DateTime.now().millisecond,
       title,
       body,
       platformChannelSpecifics,
       payload: 'plain notification',
     );
 
-    // Save to notification history
     try {
       final controller = Get.find<NotificationController>();
       controller.saveNotification(
@@ -470,7 +447,6 @@ class NotificationHandler {
       });
     }
 
-    // Save to notification history when completed
     try {
       final controller = Get.find<NotificationController>();
       controller.saveNotification(
@@ -516,7 +492,6 @@ class NotificationHandler {
       payload: 'custom_sound',
     );
 
-    // Save to notification history
     try {
       final controller = Get.find<NotificationController>();
       controller.saveNotification(

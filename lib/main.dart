@@ -39,6 +39,7 @@ import 'views/map_page.dart';
 import 'views/network_location_view.dart';
 import 'views/gps_location_view.dart';
 import 'views/notification_history_page.dart';
+import 'views/chat_page.dart';
 
 // Bindings
 import 'bindings/network_location_binding.dart';
@@ -228,6 +229,7 @@ void main() async {
   Get.put(NotificationTestController());
   print('✅ NotificationTestController initialized');
 
+  
   // ========================================
   // INITIALIZE NOTIFICATION HANDLER
   // ========================================
@@ -381,6 +383,16 @@ class MyApp extends StatelessWidget {
         GetPage(
           name: '/todos',
           page: () => const TodosPage(),
+          transition: Transition.rightToLeft,
+          transitionDuration: const Duration(milliseconds: 300),
+        ),
+
+        // ========================================
+        // CHAT ROUTE
+        // ========================================
+        GetPage(
+          name: '/chat',
+          page: () => const ChatPage(chatUser: 'Corner Garage Support'),
           transition: Transition.rightToLeft,
           transitionDuration: const Duration(milliseconds: 300),
         ),

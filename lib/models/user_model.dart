@@ -10,6 +10,13 @@ class UserModel {
   final DateTime? createdAt;
   final DateTime? lastLogin;
 
+  // Additional properties for profile page
+  String? get name => username;
+  String? get phone => phoneNumber;
+  String? get avatar => photoUrl;
+  String? get role => 'user'; // Default role
+  DateTime? get lastLoginAt => lastLogin;
+
   UserModel({
     required this.id,
     required this.email,

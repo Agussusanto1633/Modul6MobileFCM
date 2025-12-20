@@ -18,6 +18,8 @@ class ServiceController extends GetxController {
   var services = <ServiceModel>[].obs;
   var selectedService = Rxn<ServiceModel>();
   var errorMessage = ''.obs;
+  var searchQuery = ''.obs;
+  var filteredServices = <ServiceModel>[].obs;
 
   @override
   void onInit() {
@@ -54,6 +56,7 @@ class ServiceController extends GetxController {
           .toList();
 
       services.value = result;
+      filteredServices.value = result;
 
       print('✅ [Supabase] Loaded ${result.length} services');
 
@@ -424,6 +427,32 @@ class ServiceController extends GetxController {
       print('❌ [Supabase Storage] Error deleting image: $e');
       // Don't show error to user for delete image failures
     }
+  }
+
+  // ========================================
+  // SEARCH SERVICES
+  // ========================================
+  void searchServices(String query) {
+    searchQuery.value = query;
+
+    if (query.isEmpty) {
+      filteredServices.value = services;
+      return;
+    }
+
+    final lowerQuery = query.toLowerCase();
+    filteredServices.value = services.where((service) {
+      return service.name.toLowerCase().contains(lowerQuery) ||
+             (service.description?.toLowerCase().contains(lowerQuery) ?? false);
+    }).toList();
+  }
+
+  // ========================================
+  // CLEAR SEARCH
+  // ========================================
+  void clearSearch() {
+    searchQuery.value = '';
+    filteredServices.value = services;
   }
 
   // ========================================

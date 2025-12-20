@@ -5,6 +5,7 @@ import '../controllers/service_controller.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/notification_controller.dart';
 import 'service_detail_page.dart';
+import 'all_services_page.dart';
 
 class RepairServicePage extends StatefulWidget {
   const RepairServicePage({super.key});
@@ -17,6 +18,8 @@ class _RepairServicePageState extends State<RepairServicePage>
     with TickerProviderStateMixin {
   int? selectedIndex;
   double _itemSpacing = 15.0;
+  final TextEditingController _searchController = TextEditingController();
+  bool _isSearching = false;
 
   late AnimationController _pulseController;
   late AnimationController _rotateController;
@@ -29,6 +32,12 @@ class _RepairServicePageState extends State<RepairServicePage>
   @override
   void initState() {
     super.initState();
+
+    // Initialize search controller
+    final serviceController = Get.find<ServiceController>();
+    _searchController.addListener(() {
+      serviceController.searchServices(_searchController.text);
+    });
 
     _pulseController = AnimationController(
       duration: const Duration(milliseconds: 800),
@@ -51,6 +60,7 @@ class _RepairServicePageState extends State<RepairServicePage>
 
   @override
   void dispose() {
+    _searchController.dispose();
     _pulseController.dispose();
     _rotateController.dispose();
     super.dispose();
@@ -390,32 +400,75 @@ class _RepairServicePageState extends State<RepairServicePage>
                           child: Row(
                             children: [
                               Icon(
-                                Icons.search_outlined,
-                                color: Colors.grey.shade500,
+                                _isSearching ? Icons.search : Icons.search_outlined,
+                                color: _isSearching ? primaryColor : Colors.grey.shade500,
                                 size: 24,
                               ),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: Text(
-                                  'Cari layanan kendaraan...',
-                                  style: TextStyle(
-                                    color: Colors.grey.shade500,
+                                child: TextField(
+                                  controller: _searchController,
+                                  onTap: () {
+                                    setState(() {
+                                      _isSearching = true;
+                                    });
+                                  },
+                                  onSubmitted: (value) {
+                                    setState(() {
+                                      _isSearching = false;
+                                    });
+                                  },
+                                  decoration: InputDecoration(
+                                    hintText: 'Cari layanan kendaraan...',
+                                    hintStyle: TextStyle(
+                                      color: Colors.grey.shade500,
+                                      fontSize: 14,
+                                    ),
+                                    border: InputBorder.none,
+                                    contentPadding: EdgeInsets.zero,
+                                  ),
+                                  style: const TextStyle(
                                     fontSize: 14,
+                                    color: Colors.black87,
                                   ),
                                 ),
                               ),
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: primaryColor.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(8),
+                              if (_searchController.text.isNotEmpty)
+                                GestureDetector(
+                                  onTap: () {
+                                    _searchController.clear();
+                                    final serviceController = Get.find<ServiceController>();
+                                    serviceController.clearSearch();
+                                    setState(() {
+                                      _isSearching = false;
+                                    });
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.all(4),
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey.shade200,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Icon(
+                                      Icons.clear,
+                                      color: Colors.grey.shade600,
+                                      size: 18,
+                                    ),
+                                  ),
+                                )
+                              else
+                                Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: primaryColor.withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Icon(
+                                    Icons.tune,
+                                    color: primaryColor,
+                                    size: 18,
+                                  ),
                                 ),
-                                child: Icon(
-                                  Icons.tune,
-                                  color: primaryColor,
-                                  size: 18,
-                                ),
-                              ),
                             ],
                           ),
                         ),
@@ -435,33 +488,38 @@ class _RepairServicePageState extends State<RepairServicePage>
                                 ),
                               ),
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.2),
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    'Lihat Semua',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
+                            GestureDetector(
+                              onTap: () {
+                                Get.to(() => const AllServicesPage());
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.2),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      'Lihat Semua',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Icon(
-                                    Icons.arrow_forward_ios,
-                                    color: Colors.white,
-                                    size: 12,
-                                  ),
-                                ],
+                                    const SizedBox(width: 4),
+                                    Icon(
+                                      Icons.arrow_forward_ios,
+                                      color: Colors.white,
+                                      size: 12,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ],
@@ -568,7 +626,9 @@ class _RepairServicePageState extends State<RepairServicePage>
 
                 // ✅ SERVICE GRID - ADAPTIVE
                 Obx(() {
-                  final services = serviceController.services;
+                  final services = _searchController.text.isNotEmpty
+                      ? serviceController.filteredServices
+                      : serviceController.services;
 
                   if (serviceController.isLoading.value) {
                     return const SliverFillRemaining(
@@ -577,19 +637,20 @@ class _RepairServicePageState extends State<RepairServicePage>
                   }
 
                   if (services.isEmpty) {
+                    final isSearching = _searchController.text.isNotEmpty;
                     return SliverFillRemaining(
                       child: Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
-                              Icons.inbox_outlined,
+                              isSearching ? Icons.search_off_rounded : Icons.inbox_outlined,
                               size: isLandscape ? 60 : 80,
                               color: emptyStateColor,
                             ),
                             SizedBox(height: isLandscape ? 12 : 16),
                             Text(
-                              'Belum ada layanan',
+                              isSearching ? 'Tidak ada layanan ditemukan' : 'Belum ada layanan',
                               style: TextStyle(
                                 fontSize: isLandscape ? 14 : 18,
                                 color: emptyStateColor,
@@ -598,7 +659,7 @@ class _RepairServicePageState extends State<RepairServicePage>
                             ),
                             SizedBox(height: isLandscape ? 6 : 8),
                             Text(
-                              'Tarik ke bawah untuk memuat ulang',
+                              isSearching ? 'Coba kata kunci pencarian lain' : 'Tarik ke bawah untuk memuat ulang',
                               style: TextStyle(
                                 fontSize: isLandscape ? 11 : 14,
                                 color: emptyStateColor,
@@ -893,7 +954,7 @@ class _RepairServicePageState extends State<RepairServicePage>
                             ),
                           ),
                         );
-                      }, childCount: serviceController.services.length),
+                      }, childCount: services.length),
                     ),
                   );
                 }),
@@ -903,7 +964,7 @@ class _RepairServicePageState extends State<RepairServicePage>
         ),
 
         // ✅ MODERN BOTTOM NAVIGATION - KLIKNCLEAN STYLE
-        bottomNavigationBar: Container(
+        bottomNavigationBar: Get.currentRoute == '/map' ? null : Container(
           decoration: BoxDecoration(
             color: bottomNavBg,
             boxShadow: [

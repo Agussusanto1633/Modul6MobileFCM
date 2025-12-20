@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../services/hive_service.dart';
-import '../services/todo_notification_handler.dart';
+import '../services/notification_handler.dart';
 import '../models/todo_model.dart';
 
 // ============================================
@@ -14,7 +14,7 @@ class TodoController extends GetxController {
   var selectedTodo = Rxn<TodoModel>();
 
   // Services
-  final TodoNotificationHandler _notificationHandler = TodoNotificationHandler();
+  final NotificationHandler _notificationHandler = NotificationHandler();
 
   // Filter
   var showCompleted = true.obs;
@@ -24,24 +24,11 @@ class TodoController extends GetxController {
   void onInit() {
     super.onInit();
     print('🎯 [TodoController] Starting initialization...');
-    // Initialize notification handler
-    _initializeNotifications();
     loadTodos();
     listenToTodos();
   }
 
-  // Initialize notification handler
-  Future<void> _initializeNotifications() async {
-    try {
-      print('📱 [TodoController] Initializing notification handler...');
-      await _notificationHandler.initialize();
-      print('✅ [TodoController] Notification handler initialized');
-    } catch (e, stackTrace) {
-      print('❌ [TodoController] Error initializing notifications: $e');
-      print('❌ [TodoController] Stack trace: $stackTrace');
-    }
-  }
-
+  
   // ========================================
   // LOAD TODOS
   // ========================================
@@ -95,14 +82,11 @@ class TodoController extends GetxController {
 
       print('✅ [Hive] Todo created: ${newTodo.title}');
 
-      // Send notification using the working notification handler
-      print('🔔 [TodoController] Sending notification for new todo...');
+      // Send notification
       await _notificationHandler.showNotification(
         title: '✅ Todo Ditambahkan',
-        body:
-            '${newTodo.title}${newTodo.description.isNotEmpty ? '\n${newTodo.description}' : ''}',
+        body: '${newTodo.title}${newTodo.description.isNotEmpty ? '\n${newTodo.description}' : ''}',
       );
-      print('✅ [TodoController] Notification sent successfully');
 
       Get.snackbar(
         '✅ Success',
@@ -150,11 +134,10 @@ class TodoController extends GetxController {
 
       print('✅ [Hive] Todo updated');
 
-      // Send notification using the working notification handler
+      // Send notification
       await _notificationHandler.showNotification(
         title: '📝 Todo Diperbarui',
-        body:
-            '${todo.title}${todo.description.isNotEmpty ? '\n${todo.description}' : ''}',
+        body: '${todo.title}${todo.description.isNotEmpty ? '\n${todo.description}' : ''}',
       );
 
       Get.snackbar(
@@ -194,7 +177,7 @@ class TodoController extends GetxController {
 
       print('✅ [Hive] Todo deleted');
 
-      // Send notification using the working notification handler
+      // Send notification
       await _notificationHandler.showNotification(
         title: '🗑️ Todo Dihapus',
         body: 'Todo "${todo.title}" telah dihapus',
@@ -270,7 +253,7 @@ class TodoController extends GetxController {
       await HiveService.clearAllTodos();
       todos.clear();
 
-      // Send notification using the working notification handler
+      // Send notification
       await _notificationHandler.showNotification(
         title: '🧹 Semua Todo Dibersihkan',
         body: 'Semua todo telah dihapus dari daftar',
@@ -376,36 +359,46 @@ class TodoController extends GetxController {
   }
 
   // ========================================
-  // PRINT DEBUG INFO
-  // ========================================
-
-  void printDebugInfo() {
-    HiveService.printAllTodos();
-  }
-
-  // ========================================
-  // TEST NOTIFICATIONS
+  // TEST NOTIFICATION
   // ========================================
 
   Future<void> testNotification() async {
     try {
-      await _notificationHandler.sendTestNotification();
+      print('🔔 [TodoController] Testing notification...');
+
+      await _notificationHandler.showNotification(
+        title: '🔔 Test Notifikasi',
+        body: 'Ini adalah notifikasi test dari sistem Todo. Sistem notifikasi berfungsi dengan baik!',
+      );
+
       Get.snackbar(
-        '🧪 Test',
+        '✅ Test Berhasil',
         'Notifikasi test telah dikirim',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.blue,
         colorText: Colors.white,
+        duration: const Duration(seconds: 2),
       );
+
+      print('✅ [TodoController] Test notification sent successfully');
     } catch (e) {
       print('❌ [TodoController] Error testing notification: $e');
+
       Get.snackbar(
-        '❌ Error',
-        'Gagal mengirim notifikasi test',
+        '❌ Test Gagal',
+        'Gagal mengirim notifikasi test: $e',
         snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red,
         colorText: Colors.white,
       );
     }
+  }
+
+  // ========================================
+  // PRINT DEBUG INFO
+  // ========================================
+
+  void printDebugInfo() {
+    HiveService.printAllTodos();
   }
 }
